@@ -21,6 +21,8 @@ Announcements and dismissal"""
 
 def initialize(db):
     db.executescript("""
+        CREATE TABLE IF NOT EXISTS ministry_desks(day TEXT PRIMARY KEY,room TEXT NOT NULL,
+            paired INTEGER NOT NULL,station INTEGER NOT NULL,pickup INTEGER NOT NULL,actor TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS ministry_plans(day TEXT PRIMARY KEY, outline TEXT NOT NULL, actor TEXT NOT NULL);
     """)
 
@@ -49,7 +51,7 @@ async def sundays(request: Request, day: str|None=None):
     plans=dict(db.execute("SELECT day,outline FROM ministry_plans WHERE day IN (?, 'template')",(day,)))
     return render("ministry_sunday.html",user=user,day=day,groups=groups,calendar=today().isoformat(),
                   upcoming=upcoming().isoformat(),plan=plans.get(day,plans.get("template",DEFAULT_ORDER)),
-                  saved=day in plans)
+                  saved=day in plans,desk=db.execute("SELECT room,paired,station,pickup FROM ministry_desks WHERE day=?",(day,)).fetchone())
 
 
 @router.post("/sundays/plan")
@@ -183,3 +185,24 @@ async def volunteer_roles(request: Request,day: str,instance: str=""):
     else:
         error="Direct access is awaiting the Chicago Breeze API key. Open the event in Breeze to view volunteers and availability."
     return render("ministry_volunteers.html",user=user,day=day,events=events,instance=instance,roles=roles,loaded=loaded,error=error)
+
+
+@router.post("/sundays/children")
+async def desk(request: Request):
+    user=require_office(request)
+    if not user:
+        return redirect("/login")
+    data=await fields(request,user)
+    try:
+        selected=date.fromisoformat(data.get("day",""))
+        room=data.get("room","").strip()
+        if selected.weekday()!=6 or not 1<=len(room)<=120:
+            raise ValueError()
+    except ValueError:
+        return invalid(user,"Choose the service date and identify the classroom or staffed desk.","/office/sundays")
+    checks=[int(data.get(k)=="yes") for k in ("paired","station","pickup")]
+    request.app.state.db.execute("""INSERT INTO ministry_desks VALUES(?,?,?,?,?,?)
+        ON CONFLICT(day) DO UPDATE SET room=excluded.room,paired=excluded.paired,
+        station=excluded.station,pickup=excluded.pickup,actor=excluded.actor""",
+        (selected.isoformat(),room,*checks,user["email"]))
+    return redirect("/sundays?day="+selected.isoformat())

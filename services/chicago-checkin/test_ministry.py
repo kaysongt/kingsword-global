@@ -114,3 +114,19 @@ class MinistryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.post("messages/calendar",id="1",state="Scheduled in Breeze")).status_code,303)
         self.assertEqual((await self.post("messages/calendar",**args)).status_code,422)
         self.assertIn("A reading",(await self.admin.get("/office/messages/calendar")).text)
+
+    async def test_milestones_and_children_desk(self):
+        self.db.execute("INSERT INTO pilot_people VALUES('81','Test','Person',NULL,'yes','')")
+        self.db.execute("INSERT INTO pilot_roster VALUES(?,'81')",(self.gid,))
+        self.assertIn("Test Person",(await self.admin.get("/office/milestones?kind=attended")).text)
+        self.assertNotIn("Test Person",(await self.admin.get("/office/milestones?kind=trained")).text)
+        with patch("breeze_attendance.api",new_callable=AsyncMock) as api:
+            api.side_effect=[[{"id":"921","name":"Chicago · Connect attended"}],[],True]
+            self.assertEqual((await self.post("milestones",kind="attended",tag="921",pid="81")).status_code,303)
+            self.assertEqual(api.await_args_list[-1].kwargs,{"person_id":"81","tag_id":"921"})
+            self.assertEqual((await self.post("milestones",kind="trained",tag="921",pid="81")).status_code,422)
+            self.assertEqual(api.await_count,3)
+        day="2026-12-06"
+        self.assertEqual((await self.post("sundays/children",day=day,room="Desk A",paired="yes",station="yes")).status_code,303)
+        self.assertEqual(self.db.execute("SELECT room,paired,station,pickup FROM ministry_desks").fetchone(),("Desk A",1,1,0))
+        self.assertIn("Desk A",(await self.admin.get("/office/sundays?day="+day)).text)

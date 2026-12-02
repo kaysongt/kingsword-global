@@ -109,3 +109,88 @@ async def import_tag(request: Request):
     except ValueError as exc:
         return invalid(user,str(exc),"/office/pathway")
     return redirect(f"/groups/{gid}")
+
+# Each audience is based on positive evidence. Tags are additive, and only these exact
+# ministry milestone tags can be written. Consent, finance and pastoral-care groups are excluded.
+MILESTONES={
+    "visit":"Chicago · Welcome card received",
+    "signup":"Chicago · Connect registered",
+    "attended":"Chicago · Connect attended",
+    "trained":"Chicago · Believers’ Training completed",
+}
+
+
+def milestones(db,kind):
+    query="""SELECT p.pid,p.first,p.last FROM pilot_people p WHERE EXISTS
+        (SELECT 1 FROM pilot_roster r WHERE r.pid=p.pid) AND (
+          (? IN ('visit','signup') AND EXISTS(SELECT 1 FROM ministry_pathway m WHERE m.pid=p.pid AND m.kind=?))
+          OR (?='attended' AND p.connect='yes') OR (?='trained' AND p.training='yes'))
+        ORDER BY p.last,p.first"""
+    return db.execute(query,(kind,"connect" if kind=="signup" else "visit",kind,kind)).fetchall()
+
+
+async def milestone_tag(kind):
+    tags=await breeze.api("tags/list_tags")
+    if not isinstance(tags,list):
+        raise ValueError("Breeze did not return a tag list.")
+    matches=[str(t["id"]) for t in tags if isinstance(t,dict) and t.get("name")==MILESTONES[kind] and str(t.get("id","")).isdigit()]
+    if len(matches)!=1:
+        raise ValueError("In Breeze, create or verify exactly one tag with the displayed name, then reopen the preview.")
+    return matches[0]
+
+
+async def tagged_ids(tag):
+    rows=await breeze.api("people",filter_json=json.dumps({"tag_contains":"y_"+tag}),details=0)
+    if not isinstance(rows,list) or any(not isinstance(p,dict) or not str(p.get("id","")).isdigit() for p in rows):
+        raise ValueError("Breeze could not verify the people assigned to this tag.")
+    return {str(p["id"]) for p in rows}
+
+
+@router.get("/milestones")
+async def preview(request: Request,kind:str="visit",compare:int=0):
+    user=require_office(request)
+    if not user:
+        return redirect("/login")
+    if kind not in MILESTONES:
+        return invalid(user,"Choose a milestone.","/office/milestones")
+    rows=milestones(request.app.state.db,kind)
+    tag=None
+    existing=set()
+    error=""
+    if compare:
+        try:
+            tag=await milestone_tag(kind)
+            existing=await tagged_ids(tag)
+            breeze.require_current(request,user)
+        except ValueError as exc:
+            error=str(exc)
+            tag=None
+    return render("ministry_milestones.html",user=user,kind=kind,kinds=MILESTONES,rows=rows,tag=tag,
+                  existing=existing,error=error,enabled=bool(os.getenv("BREEZE_API_KEY")))
+
+
+@router.post("/milestones")
+async def apply_milestone(request: Request):
+    user=require_office(request)
+    if not user:
+        return redirect("/login")
+    data=await fields(request,user)
+    kind,pid=data.get("kind",""),data.get("pid","")
+    db=request.app.state.db
+    try:
+        if kind not in MILESTONES or not any(p[0]==pid for p in milestones(db,kind)):
+            raise ValueError("The profile has no verified record for this milestone.")
+        tag=await milestone_tag(kind)
+        if tag!=data.get("tag"):
+            raise ValueError("The selected tag changed. Reopen the comparison.")
+        existing=await tagged_ids(tag)
+        breeze.require_current(request,user)
+        if pid not in existing:
+            if not any(p[0]==pid for p in milestones(db,kind)):
+                raise ValueError("The underlying milestone changed.")
+            if await breeze.api("tags/assign",person_id=pid,tag_id=tag) is not True:
+                raise ValueError("Breeze did not confirm the update. Compare again before acting.")
+        audit(db,user,0,pid,"verified milestone tag "+kind)
+    except ValueError as exc:
+        return invalid(user,str(exc),"/office/milestones")
+    return redirect("/milestones?kind="+kind+"&compare=1")
