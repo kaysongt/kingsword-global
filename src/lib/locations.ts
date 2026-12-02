@@ -63,9 +63,9 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     description: "KingsWord Port Harcourt gathers in Woji for Sunday worship, Bible teaching and prayer throughout the week.",
     timezone: "Africa/Lagos",
     services: [
-      { day: "Sunday service", time: "9:00 AM", note: "Worship and Bible teaching." },
-      { day: "Tuesday · Evolve Service", time: "5:30 PM", note: "An evening of prayer and worship." },
-      { day: "Friday · The Secret Place", time: "5:30 PM", note: "Gather with the church for prayer." },
+      { day: "Sunday · Encounter Service", time: "9:00 AM", note: "Worship and Word Experience." },
+      { day: "Tuesday · Evolve Service", time: "5:30 PM", note: "An evening of sound biblical teaching." },
+      { day: "Friday · The Secret Place", time: "5:30 PM", note: "A time of immersion in prayer." },
     ],
     congregations: [portHarcourt], email: "kicportharcourt@kingsword.org",
     watchUrl: "https://mixlr.com/kingswordphservice", sourceUrl: "https://ph.kingsword.org/",
