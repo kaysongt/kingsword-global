@@ -3,12 +3,12 @@ import { CHURCH } from "@/lib/church";
 export const NETWORK = {
   name: "KingsWord",
   tagline: "Home of the Supernatural",
-  description: "Find your KingsWord community in Chicago, Nigeria, Calgary, Dallas or London. Find service times and plan your visit.",
+  description: "Find a KingsWord congregation, check local service times and plan your visit.",
   directoryUrl: "https://www.kingsword.org/locations",
   watchUrl: "https://www.kingsword.org/sermons",
 };
 
-export type Congregation = { name: string; address: string; phone: string };
+export type Congregation = { name: string; address: string; phone: string; locationSlug?: string };
 export type ChurchLocation = {
   slug: string;
   name: string;
@@ -23,6 +23,12 @@ export type ChurchLocation = {
   watchUrl?: string;
   giveUrl?: string;
   sourceUrl: string;
+};
+
+const portHarcourt: Congregation = {
+  name: "KingsWord Port Harcourt",
+  address: "Rosyl Plaza, Trans-Woji Road, by Elitor Junction, Woji (YKC), Port Harcourt, Rivers State, Nigeria",
+  phone: "+234 816 531 6444",
 };
 
 // Published details checked September 8, 2026. Missing times/giving links are
@@ -47,8 +53,22 @@ export const LOCATIONS: readonly ChurchLocation[] = [
       { name: "Island churches", address: "The Charis Centre, 1, Plot 3, Okunde Blue Water Tourism Scheme, Oniru-Lekki", phone: "+234 705 189 4593" },
       { name: "Abuja", address: "3J's Hotel, 31 P.O.W. Mafemi Crescent, Utako, Abuja", phone: "+234 803 802 9673" },
       { name: "Agodi, Ibadan", address: "Alice Place, Opp UCH, 2nd Gate, Total Garden, Ibadan", phone: "+234 706 204 8038" },
+      { ...portHarcourt, locationSlug: "port-harcourt" },
     ],
     sourceUrl: NETWORK.directoryUrl,
+  },
+  {
+    slug: "port-harcourt", name: "Port Harcourt", region: "Nigeria",
+    domain: "ph.kingsword.org", tagline: "Worship with us in Woji",
+    description: "KingsWord Port Harcourt gathers in Woji for Sunday worship, Bible teaching and prayer throughout the week.",
+    timezone: "Africa/Lagos",
+    services: [
+      { day: "Sunday service", time: "9:00 AM", note: "Worship and Bible teaching." },
+      { day: "Tuesday · Evolve Service", time: "5:30 PM", note: "An evening of prayer and worship." },
+      { day: "Friday · The Secret Place", time: "5:30 PM", note: "Gather with the church for prayer." },
+    ],
+    congregations: [portHarcourt], email: "kicportharcourt@kingsword.org",
+    watchUrl: "https://ph.kingsword.org/live-audio", sourceUrl: "https://ph.kingsword.org/",
   },
   {
     slug: "calgary", name: "Calgary", region: "Canada",
@@ -108,7 +128,7 @@ export function locationByHost(host: string) {
 }
 
 export function locationHref(location: ChurchLocation, customDomain = false) {
-  return customDomain ? `https://${location.domain}` : `/locations/${location.slug}`;
+  return customDomain && location.slug !== "port-harcourt" ? `https://${location.domain}` : `/locations/${location.slug}`;
 }
 
 export function localHref(context: PublicContext, path = "") {

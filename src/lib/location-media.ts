@@ -26,6 +26,17 @@ const chicagoHero = {
   source: "https://chicago.kingsword.org/",
 };
 
+const portHarcourtCommunity = {
+  src: "/media/port-harcourt-community.webp",
+  alt: "Two members of the Port Harcourt church family sharing a hug",
+  source: "https://ph.kingsword.org/img/a-1.jpg",
+};
+const portHarcourtFamily = {
+  src: "/media/port-harcourt-family.webp",
+  alt: "A man lifting a smiling child at KingsWord Port Harcourt",
+  source: "https://ph.kingsword.org/img/a-3.jpg",
+};
+
 export const LOCATION_MEDIA: Record<string, LocationMedia> = {
   chicago: {
     coordinates: [-87.6298, 41.8781],
@@ -118,6 +129,20 @@ export const LOCATION_MEDIA: Record<string, LocationMedia> = {
         channel: "KingsWord Alagbado",
       },
     ],
+  },
+  "port-harcourt": {
+    coordinates: [7.0498, 4.8156],
+    accent: "#336f62",
+    headline: "A church family in Woji.",
+    heroLead: "KingsWord",
+    heroAccent: "Port Harcourt.",
+    intro: "Join Pastor Joel Udegbe and the church family on Sundays at 9 AM at Rosyl Plaza, near Elitor Junction.",
+    story: "Six people gathered in a living room for the church’s first service on September 30, 2018. Dr. Kay Ijisesan inaugurated the congregation on July 15, 2019.",
+    watchTitle: "Listen to a service.",
+    watchIntro: "Join the church’s audio broadcast during service times in Port Harcourt.",
+    hero: portHarcourtCommunity,
+    photos: [portHarcourtFamily, portHarcourtCommunity],
+    videos: [],
   },
   calgary: {
     coordinates: [-114.0719, 51.0447],

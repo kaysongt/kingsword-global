@@ -291,7 +291,7 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
         if (label) {
           const rightAligned =
             point[0] > size - 110 ||
-            (locations[index].slug === "calgary" && point[0] > 110);
+            (["calgary", "nigeria"].includes(locations[index].slug) && point[0] > 110);
           label.style.left = rightAligned
             ? "auto"
             : locations[index].slug === "dallas"

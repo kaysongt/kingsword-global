@@ -5,6 +5,7 @@ import http from "node:http";
 const locations = [
   ["chicago", "chicago.kingsword.org"],
   ["nigeria", "nigeria.kingsword.org"],
+  ["port-harcourt", "ph.kingsword.org"],
   ["calgary", "calgary.kingsword.org"],
   ["dallas", "dallas.kingsword.org"],
   ["london", "londonkingsword.org"],
@@ -27,7 +28,7 @@ function request(path, host = "localhost:3000", extraHeaders = {}) {
 
 let checked = 0;
 for (const [slug, host] of locations) {
-  const name = slug[0].toUpperCase() + slug.slice(1);
+  const name = slug.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join(" ");
   for (const path of ["", "/about", "/contact", "/children"]) {
     const [domain, preview] = await Promise.all([
       request(path || "/", host),
@@ -62,4 +63,4 @@ for (const path of ["/locations/missing", "/locations/london/missing", "/locatio
   assert.equal((await request(path)).status, 404, path);
   checked++;
 }
-console.log(`Passed ${checked} HTTP checks: all five hosts, local routes, navigation, donation separation and invalid routes.`);
+console.log(`Passed ${checked} HTTP checks: all ${locations.length} hosts, local routes, navigation, donation separation and invalid routes.`);

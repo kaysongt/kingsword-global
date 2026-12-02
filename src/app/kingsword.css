@@ -565,11 +565,7 @@
   border-radius: 16px;
   color: white;
 }
-.kw-location-card:nth-child(1),
-.kw-location-card:nth-child(2) {
-  grid-column: span 3;
-  aspect-ratio: 1.6;
-}
+
 .kw-location-card img {
   object-fit: cover;
   transition: transform 0.7s;

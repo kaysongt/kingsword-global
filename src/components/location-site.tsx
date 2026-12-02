@@ -43,6 +43,13 @@ const LEADERS: Record<
         "Serving the Chicago church family and equipping people to walk in their God-given purpose.",
     },
   ],
+  "port-harcourt": [
+    {
+      name: "Pastor Joel Udegbe",
+      role: "Senior Pastor, KingsWord Port Harcourt",
+      description: "Pastor Joel leads the congregation that gathers at Rosyl Plaza in Woji.",
+    },
+  ],
   calgary: [
     {
       name: "Pastor Muyiwa Oseni",
@@ -178,6 +185,11 @@ export function VisitSection({ context }: { context: PublicContext }) {
                     Get directions <ArrowUpRight size={15} />
                   </a>
                   <a href={phoneHref(church.phone)}>{church.phone}</a>
+                  {church.locationSlug && (
+                    <Link href={`/locations/${church.locationSlug}`}>
+                      Visit church page <ArrowUpRight size={15} />
+                    </Link>
+                  )}
                 </nav>
               </article>
             ))}
@@ -319,7 +331,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                   <ArrowUpRight size={18} />
                 </Link>
                 <a href="#watch" className="kw-button">
-                  <Play size={15} /> Experience a service
+                  <Play size={15} /> {media.videos.length ? "Experience a service" : "Listen to a service"}
                 </a>
                 {location.slug === "chicago" && (
                   <Link href={localHref(context, "members")} className="kw-button">
@@ -420,7 +432,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
             </div>
             <p>{media.watchIntro}</p>
           </div>
-          <ChurchVideos videos={media.videos} />
+          {media.videos.length > 0 && <ChurchVideos videos={media.videos} />}
           {location.watchUrl && (
             <a
               className="kw-text-link kw-watch-more"
@@ -430,7 +442,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
             >
               {location.slug === "dallas"
                 ? "Browse Dallas sermons"
-                : `More from ${location.name}`}
+                : media.videos.length ? `More from ${location.name}` : "Open live audio"}
               <ArrowUpRight size={17} />
             </a>
           )}
@@ -517,6 +529,14 @@ export function CinematicInformationPage({
                   finds expression in how we worship, how we serve and how we
                   live.
                 </p>
+                {location?.slug === "port-harcourt" && (
+                  <>
+                    <p>{media.story}</p>
+                    <a className="kw-text-link" href={location.sourceUrl}>
+                      Visit the Port Harcourt church website <ArrowUpRight size={16} />
+                    </a>
+                  </>
+                )}
                 {location?.slug === "dallas" && (
                   <>
                     <p>
@@ -653,7 +673,9 @@ export function CinematicInformationPage({
                         ? "Child care is available at every Sunday service. Ask our team about Vacation Bible School, Back to School, Hallelujah Night and our Christmas Production."
                         : location?.slug === "dallas"
                           ? DALLAS_CHILDREN
-                          : "Every congregation has its own arrangements. Your local team can help you discover what is available for your family.",
+                          : location?.slug === "port-harcourt"
+                            ? "Our Children & Teens Ministry teaches the Bible to young people. Contact the Woji team about your child’s first visit."
+                            : "Every congregation has its own arrangements. Your local team can help you discover what is available for your family.",
                   },
                 ].map((item, i) => (
                   <article key={item.title}>
@@ -706,9 +728,7 @@ export function CinematicLocationsPage({
             Find your <em>KingsWord church.</em>
           </h1>
           <p>
-            Explore our communities in Chicago, Nigeria, Calgary, Dallas and
-            London. Find service times, directions and a look inside each
-            church.
+            Find service times, directions and a look inside your local congregation.
           </p>
           <Link href="/explore" className="kw-text-link">
             Explore the globe <ArrowUpRight size={18} />

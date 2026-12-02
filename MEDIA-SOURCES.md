@@ -6,7 +6,7 @@ are editorial labels; they are not original media titles or event dates.
 
 ## Photography
 
-The following fourteen source photographs are hosted in `public/media/` and
+The following source photographs are hosted in `public/media/` and
 served through Next.js Image. Chicago's PNG was compressed to WebP at its
 original dimensions; the other photographs retain their source formats.
 
@@ -18,6 +18,8 @@ original dimensions; the other photographs retain their source formats.
 | nigeria-prayer.jpg | [KingsWord Ikeja: m1.jpg](https://www.kingswordikeja.org/images/m1.jpg) |
 | nigeria-worship.jpg | [KingsWord Ikeja: m2.jpg](https://www.kingswordikeja.org/images/m2.jpg) |
 | nigeria-service.jpg | [KingsWord Ikeja: event.jpg](https://www.kingswordikeja.org/images/event.jpg) |
+| port-harcourt-community.webp | [KingsWord Port Harcourt church family](https://ph.kingsword.org/img/a-1.jpg) |
+| port-harcourt-family.webp | [KingsWord Port Harcourt family photograph](https://ph.kingsword.org/img/a-3.jpg) |
 | calgary-worship.webp | [KingsWord Canada: c6.webp](https://kingsword.ca/assets/c6.webp) |
 | calgary-prayer.webp | [KingsWord Canada: c4.webp](https://kingsword.ca/assets/c4.webp) |
 | calgary-choir.webp | [KingsWord Canada: c1.webp](https://kingsword.ca/assets/c1.webp) |
