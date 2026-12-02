@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ 'Request received' if received else item[0] }}{% endblock %}
+{% block main %}<div class="entry"><section class="portrait"><div><p class="eyebrow">KingsWord Chicago</p><h1>Your church<br><i>family.</i></h1></div></section><section class="entry-card">
+{% if received %}<h2>Thank you.</h2><p>The Chicago office has received your request.</p><a href="{{ site }}/locations/chicago/members/">Back to the member page</a>
+{% else %}<h2>{{ item[0] }}</h2><p>{{ item[1] }}</p>{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}{% set v=values|default({}) %}
+<form method="post" class="stack"><label>Your name<input autocomplete="name" name="name" maxlength="160" value="{{ v.get('name','') }}" required></label>
+<label>Your email<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ v.get('email','') }}" required></label>
+{% if item[2] %}<label>Preference<select name="choice" required><option value="">Choose an option</option>{% for c in item[2] %}<option {% if c==v.get('choice') %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>{% endif %}
+<label class="checkline"><input type="checkbox" name="consent" value="yes" required>I agree that the Chicago office may use these details to handle this request.</label><button class="primary">Send request</button></form>{% endif %}</section></div>{% endblock %}

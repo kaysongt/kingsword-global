@@ -8,12 +8,17 @@ import secrets
 import sqlite3
 import time
 from collections import Counter
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+import ministry
+import office_tools
+import pathway
+import sundays
+import service_window
 import pilot
 import breeze_attendance
 from office import initialize_office, router as office_router
@@ -57,18 +62,32 @@ async def lifespan(app):
     initialize_office(db)
     pilot.initialize(db)
     breeze_attendance.initialize(db)
+    ministry.initialize(db)
+    office_tools.initialize(db)
+    sundays.initialize(db)
+    pathway.initialize(db)
+    service_window.initialize(db)
     app.state.db = db
     driver = await async_playwright().start()
     app.state.driver = driver
     app.state.browser = None
     app.state.launch_lock = asyncio.Lock()
+    worker = asyncio.create_task(service_window.worker(db))
     yield
+    worker.cancel()
+    with suppress(asyncio.CancelledError):
+        await worker
     if app.state.browser:
         await app.state.browser.close()
     await driver.stop()
     db.close()
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(ministry.router)
+app.include_router(office_tools.router)
+app.include_router(sundays.router)
+app.include_router(pathway.router)
+app.include_router(service_window.router)
 app.include_router(office_router)
 app.include_router(pilot.router)
 app.include_router(breeze_attendance.router)
@@ -120,7 +139,7 @@ async def prepare_form(page, kind, data):
 
 @app.middleware("http")
 async def protect(request: Request, call_next):
-    if request.method == "POST" and not request.url.path.startswith("/office/"):
+    if request.method == "POST" and not request.url.path.startswith(("/office/", "/ministry/")):
         if request.headers.get("origin") not in ORIGINS:
             return JSONResponse({"detail": "Origin unavailable"}, status_code=403)
         if request.headers.get("content-type","").split(";")[0] != "application/json":
@@ -133,7 +152,7 @@ async def protect(request: Request, call_next):
             return JSONResponse({}, status_code=413)
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
-    if request.url.path.startswith("/office"):
+    if request.url.path.startswith(("/office", "/ministry/")):
         response.headers.update({
             "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self' https://kaysongt.github.io; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
             # Native form posts must retain this origin for the office CSRF check.
@@ -155,7 +174,10 @@ async def submit(kind: str, data: Submission):
     if any(k not in CONTACT and k not in CUSTOM for k in data.details) or any(len(v)>180 for v in data.details.values()):
         raise HTTPException(422, "Invalid optional field")
     stamp = int(time.time())
-    day = datetime.now(CHICAGO).date().isoformat()
+    arrival = datetime.now(CHICAGO)
+    day = arrival.date().isoformat()
+    if kind == "attendance" and arrival.weekday() != 6:
+        raise HTTPException(422, "Sunday check-in is closed")
     who = pilot.identity(app.state.key, data.first, data.last, data.email)
     marker = digest("device", who, data.device)
     if kind == "welcome":
@@ -216,7 +238,13 @@ async def submit(kind: str, data: Submission):
             db.execute('''INSERT INTO office_form_totals(day, kind, total) VALUES(?, ?, 1)
                 ON CONFLICT(day, kind) DO UPDATE SET total=total+1''', (day, kind))
             if kind == "attendance":
-                pilot.match_submission(db, day, who)
+                matches = pilot.match_submission(db, day, who)
+                if matches == 1:
+                    service_window.enqueue(db, arrival, who)
+                if matches is not None:
+                    ministry.record_exception(db, delivery, f"{data.first} {data.last}", day, matches)
+            else:
+                ministry.record_card(db, who, f"{data.first} {data.last}", day)
             db.execute("COMMIT")
         except Exception:
             db.execute("ROLLBACK")

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Chicago gatherings{% endblock %}{% block main %}
+<header class="pagehead"><p class="eyebrow">KingsWord Chicago</p><h1>Gather with us.</h1><p>All times are local to Chicago.</p></header>
+<section class="grid two"><article><h2>Sunday worship</h2><p>10:00 AM · 4250 W Walton Street</p><a href="{{ site }}/locations/chicago/check-in/">Sunday check-in</a></article><article><h2>Friday service</h2><p>7:30 PM · 4250 W Walton Street</p><a href="{{ site }}/locations/chicago/#visit">Plan your visit</a></article></section>
+<section><h2>Special events</h2>{% if events %}<div class="grid">{% for title,starts,place,url in events %}<article><p class="eyebrow">{{ starts|replace('T',' · ') }}</p><h3>{{ title }}</h3><p>{{ place }}</p>{% if url %}<a href="{{ url }}">Register in Breeze</a>{% endif %}</article>{% endfor %}</div>{% else %}<p>The church office has not published a special event here yet.</p>{% endif %}</section>{% endblock %}

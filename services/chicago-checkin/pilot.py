@@ -15,6 +15,10 @@ router = APIRouter(prefix="/office")
 STAGES = {"yes": "Completed", "no": "Not completed", "": "Unrecorded"}
 COLUMNS = ["Breeze ID", "First name", "Last name", "Email", "Connect", "Training"]
 TASKS = {
+    "child_desk": ("Children’s check-in and paired pickup labels", "Confirm the children’s event, classroom eligibility, desk permissions and printer. Verify the matching child and guardian security codes on the actual equipment before first use."),
+    "finance_access": ("Finance permissions and statements", "Finance confirms the fund mapping, pledges, statement permissions and reconciliation with the active Square collection route. Giving details stay in Breeze."),
+    "directory": ("Households and directory consent", "Verify the member role, household edit rights, invitation process and directory visibility in Breeze. Limit directory inclusion to people who opted in."),
+    "smart_tags": ("Smart tags and follow-up rules", "Use the welcome and Connect registration forms for interest tags. Use verified Connect attendance for membership. Check the audience and existing rules before enabling automatic tag changes in Breeze."),
     "billing": ("Billing and giving", "Check the invoice with finance. Record what the monthly charge covers and whether Tithely Giving sends gifts to the right Breeze funds. Agree how finance will match gifts made under another name."),
     "rosters": ("Group leaders and handovers", "Confirm the first group, its current roster, leader and church-managed mailbox. Verify who controls account recovery before transferring the role."),
     "history": ("Historical attendance", "Locate the former attendance workbook and confirm its owner and dates. Enter service totals in Pastoral review with their source. Individual attendance requires a named attendance record."),
@@ -76,6 +80,7 @@ def match_submission(db, day, who):
     if len(rows) == 1:
         db.execute("""INSERT INTO pilot_marks(day,pid,web) VALUES(?,?,1)
             ON CONFLICT(day,pid) DO UPDATE SET web=1""", (day, rows[0][0]))
+    return len(rows)
 
 
 def service_day(value=None):

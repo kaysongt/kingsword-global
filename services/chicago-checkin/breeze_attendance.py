@@ -172,3 +172,4 @@ def confirm(db,day,pid,instance):
     db.execute("""INSERT INTO pilot_marks(day,pid,confirmed) VALUES(?,?,1)
         ON CONFLICT(day,pid) DO UPDATE SET confirmed=1""",(day,pid))
     db.execute("DELETE FROM pilot_outbox WHERE instance=? AND pid=?",(instance,pid))
+    db.execute("UPDATE ministry_delivery SET state='Confirmed' WHERE day=? AND pid=? AND instance=?",(day,pid,instance))

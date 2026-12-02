@@ -487,3 +487,9 @@ textarea {width:100%;padding:10px;border:1px solid #909da7;border-radius:6px;fon
 meter {width:5rem;max-width:100%;accent-color:#38674d}
 summary {cursor:pointer}
 @media(max-width:600px){.pilot-form {align-items:stretch;flex-direction:column}.pilot-form label{min-width:0}.row-action{min-height:42px}}
+
+.checkline { display:flex; align-items:flex-start; gap:.6rem; }
+.checkline input { width:auto; margin-top:.4rem; }
+.stack + .stack, article + article, article > form { margin-top:1rem; }
+.grid > article { margin-top:0; }
+@media print { .top,.nav,.foot,form,.skip {display:none} .shell{width:100%} article,tr {break-inside:avoid} }

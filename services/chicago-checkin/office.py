@@ -207,7 +207,8 @@ async def dashboard(request: Request):
     since = max(started, (today - timedelta(days=6)).isoformat())
     totals = dict(db.execute("SELECT kind,SUM(total) FROM office_form_totals WHERE day BETWEEN ? AND ? GROUP BY kind",
                              (since, today.isoformat())))
-    return render("dashboard.html", user=user, since=since, today=today.isoformat(), totals=totals)
+    from office_tools import can_finance
+    return render("dashboard.html", finance=can_finance(user), user=user, since=since, today=today.isoformat(), totals=totals)
 
 
 def require_office(request):

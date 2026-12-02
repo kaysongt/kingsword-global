@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Staff workspace{% endblock %}
+{% block title %}Staff workspace{% if finance %}<section><a href="/office/finance">Open finance and fund mapping</a></section>{% endif %}{% endblock %}
 {% block main %}
 <header class="pagehead">
 <p class="eyebrow">KingsWord Chicago</p>
 <h1>Staff workspace</h1>
 <p>Review Sunday’s check-ins and decide who needs a call this week.</p>
 </header>
+{% if user.role=='office' %}<section class="grid"><article><h2>Follow-up inbox</h2><p>Assign welcome cards, ministry requests and check-in exceptions.</p><a href="/office/inbox">Open inbox</a></article><article><h2>This Sunday</h2><a href="/office/sundays">Prepare service and rosters</a><a href="/office/briefing">Read Monday’s briefing</a></article><article><h2>Member pathways</h2><a href="/office/pathway">Review registration and completion</a><a href="/office/ministry">Manage forms and public events</a></article></section>{% endif %}
 <section class="feature"><div><p class="eyebrow">Sunday pilot</p><h2>Your group this Sunday</h2><p>Open a roster to see who checked in, record someone you saw, and review Connect and training together.</p></div><a class="primary" href="/office/groups">Open my groups</a></section>
 <section class="band">
 <div>
@@ -39,11 +40,11 @@
 </div>
 <p class="caption">Breeze opens with the permissions assigned to your church account.</p>
 </section>
-{% if user.role == 'office' %}<section><div class="grid two"><article><h2>Office setup</h2><p>Track billing, rosters, leadership handovers and the pilot with Pastor.</p><a href="/office/setup">Open setup tracker</a></article><article><h2>Communications</h2><p>Prepare a Sunday reminder, devotional or confession for office review.</p><a href="/office/communications">Open message drafts</a></article></div></section><section class="feature">
+{% if user.role == 'office' %}<section><div class="grid two"><article><h2>Office setup</h2><p>Track billing, rosters, leadership handovers and the pilot with Pastor.</p><a href="/office/setup">Open setup tracker</a></article><article><h2>Communications</h2><p>Prepare a Sunday reminder, devotional or confession for office review.</p><a href="/office/communications">Open message drafts</a><a href="/office/messages/calendar">Plan dated emails</a></article></div></section><section class="feature">
 <div>
 <p class="eyebrow">Church office</p>
 <h2>Vendors &amp; facilities</h2>
 <p>Find Aunty Tobi’s vendor directory and coordinate service visits, repairs and seasonal maintenance.</p>
 </div><a class="primary" href="/office/vendors">Open vendor setup →</a>
 </section>{% endif %}
-{% endblock %}
+{% if finance %}<section><a href="/office/finance">Open finance and fund mapping</a></section>{% endif %}{% endblock %}

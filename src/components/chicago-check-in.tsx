@@ -95,6 +95,10 @@ export function ChicagoCheckIn({ endpoint }: { endpoint: string }) {
         body: JSON.stringify({ ...clean, device: device.current, ...(isProfile ? { receipt: receipt.current, details: answers } : {}) }),
       });
       if (!response.ok) {
+        if (response.status === 422 && !isProfile) {
+          const problem = await response.json().catch(() => ({}));
+          if (problem.detail === "Sunday check-in is closed") throw Error("Sunday check-in opens on Sunday in Chicago. For a missed service, please contact the welcome team.");
+        }
         if (response.status === 409) throw Error("Breeze hasn’t confirmed this submission. Please check with the welcome team before sending it again.");
         if (response.status === 429) throw Error("Several people are checking in. Give it a moment, then try again.");
         throw Error("We couldn’t save this in Breeze. Your answers are still here. Try again or use the direct form below.");
