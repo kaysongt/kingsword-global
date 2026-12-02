@@ -51,7 +51,6 @@ export function CinematicHome({ context }: { context: PublicContext }) {
     href: locationHref(location, context.customDomain),
     coordinates: LOCATION_MEDIA[location.slug].coordinates,
     image: LOCATION_MEDIA[location.slug].hero.src,
-    caption: LOCATION_MEDIA[location.slug].hero.alt,
     headline: LOCATION_MEDIA[location.slug].headline,
     photos: LOCATION_MEDIA[location.slug].photos,
   }));
@@ -114,9 +113,6 @@ export function CinematicHome({ context }: { context: PublicContext }) {
             <Link href="#watch" className="kw-button kw-button-light">
               Listen to our worship <ArrowUpRight size={18} />
             </Link>
-            <span className="kw-photo-credit">
-              KingsWord Ikeja · Lagos, Nigeria
-            </span>
           </div>
         </section>
         <section id="watch" className="kw-section kw-watch">

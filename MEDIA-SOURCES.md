@@ -18,8 +18,8 @@ original dimensions; the other photographs retain their source formats.
 | nigeria-prayer.jpg | [KingsWord Ikeja: m1.jpg](https://www.kingswordikeja.org/images/m1.jpg) |
 | nigeria-worship.jpg | [KingsWord Ikeja: m2.jpg](https://www.kingswordikeja.org/images/m2.jpg) |
 | nigeria-service.jpg | [KingsWord Ikeja: event.jpg](https://www.kingswordikeja.org/images/event.jpg) |
-| port-harcourt-community.webp | [KingsWord Port Harcourt church family](https://ph.kingsword.org/img/a-1.jpg) |
-| port-harcourt-family.webp | [KingsWord Port Harcourt family photograph](https://ph.kingsword.org/img/a-3.jpg) |
+| port-harcourt-community.webp | [Congregation during a service at KingsWord Port Harcourt](https://ph.kingsword.org/img/about.jpg) |
+| port-harcourt-family.webp | [Bible and notes from the Port Harcourt devotional page](https://ph.kingsword.org/img/devotional1.jpg) |
 | calgary-worship.webp | [KingsWord Canada: c6.webp](https://kingsword.ca/assets/c6.webp) |
 | calgary-prayer.webp | [KingsWord Canada: c4.webp](https://kingsword.ca/assets/c4.webp) |
 | calgary-choir.webp | [KingsWord Canada: c1.webp](https://kingsword.ca/assets/c1.webp) |
@@ -30,7 +30,7 @@ original dimensions; the other photographs retain their source formats.
 | london-family.jpg | [KingsWord London: KAY00463](https://kingswordlondon.org/wp-content/uploads/2025/04/KAY00463-845x684.jpg) |
 
 The Calgary selection comes from the [official Calgary page](https://kingsword.ca/locations/calgary).
-Nigeria's images show **KingsWord Ikeja, Lagos**, and are captioned accordingly.
+Nigeria’s image alt text identifies **KingsWord Ikeja, Lagos**.
 Each local gallery uses photography from that local church, rather than
 presenting another congregation as its own. The existing official ministry
 wordmark is retained in `public/brand/logo-white.png`.

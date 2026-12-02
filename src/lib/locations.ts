@@ -68,7 +68,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
       { day: "Friday · The Secret Place", time: "5:30 PM", note: "Gather with the church for prayer." },
     ],
     congregations: [portHarcourt], email: "kicportharcourt@kingsword.org",
-    watchUrl: "https://ph.kingsword.org/live-audio", sourceUrl: "https://ph.kingsword.org/",
+    watchUrl: "https://mixlr.com/kingswordphservice", sourceUrl: "https://ph.kingsword.org/",
   },
   {
     slug: "calgary", name: "Calgary", region: "Canada",

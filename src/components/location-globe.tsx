@@ -31,7 +31,6 @@ export type GlobeLocation = {
   coordinates: [number, number];
   image: string;
   headline: string;
-  caption: string;
   photos: ChurchPhoto[];
 };
 

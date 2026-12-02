@@ -32,7 +32,6 @@ export function NetworkHome({ context }: { context: PublicContext }) {
           </div>
           <figure className="relative m-0 min-h-80 lg:min-h-full">
             <Image src="/brand/hero-worship.jpg" alt="Worship at KingsWord Chicago" fill priority sizes="(min-width: 1024px) 48vw, 100vw" className="object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-8 pt-20 pb-6 text-sm text-white">Worship together · KingsWord Chicago</figcaption>
           </figure>
         </div>
         <div className="border-t border-white/20"><div className="page-shell flex flex-wrap gap-x-8 gap-y-3 py-6 text-sm font-bold text-white/80">{LOCATIONS.map((location) => <Link key={location.slug} href={locationHref(location, context.customDomain)}>{location.name}</Link>)}</div></div>

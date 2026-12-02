@@ -9,6 +9,7 @@ export type LocationMedia = {
   coordinates: [number, number];
   accent: string;
   headline: string;
+  welcomeParagraphs?: readonly string[];
   heroLead: string;
   heroAccent: string;
   story: string;
@@ -26,15 +27,15 @@ const chicagoHero = {
   source: "https://chicago.kingsword.org/",
 };
 
-const portHarcourtCommunity = {
+const portHarcourtService = {
   src: "/media/port-harcourt-community.webp",
-  alt: "Two members of the Port Harcourt church family sharing a hug",
-  source: "https://ph.kingsword.org/img/a-1.jpg",
+  alt: "The congregation listening to a speaker at KingsWord Port Harcourt",
+  source: "https://ph.kingsword.org/img/about.jpg",
 };
-const portHarcourtFamily = {
+const portHarcourtBible = {
   src: "/media/port-harcourt-family.webp",
-  alt: "A man lifting a smiling child at KingsWord Port Harcourt",
-  source: "https://ph.kingsword.org/img/a-3.jpg",
+  alt: "An open Bible with handwritten notes resting on its pages",
+  source: "https://ph.kingsword.org/img/devotional1.jpg",
 };
 
 export const LOCATION_MEDIA: Record<string, LocationMedia> = {
@@ -134,14 +135,18 @@ export const LOCATION_MEDIA: Record<string, LocationMedia> = {
     coordinates: [7.0498, 4.8156],
     accent: "#336f62",
     headline: "A church family in Woji.",
+    welcomeParagraphs: [
+      "Our lives find completion when we’re doing the will of God, and one of the most important aspects, I believe, is to be involved in a local church.",
+      "Every service and program is structured to help you grow spiritually and locate your place so that your expressions in Christ can impact the world.",
+    ],
     heroLead: "KingsWord",
     heroAccent: "Port Harcourt.",
     intro: "Join Pastor Joel Udegbe and the church family on Sundays at 9 AM at Rosyl Plaza, near Elitor Junction.",
     story: "Six people gathered in a living room for the church’s first service on September 30, 2018. Dr. Kay Ijisesan inaugurated the congregation on July 15, 2019.",
     watchTitle: "Listen to a service.",
     watchIntro: "Join the church’s audio broadcast during service times in Port Harcourt.",
-    hero: portHarcourtCommunity,
-    photos: [portHarcourtFamily, portHarcourtCommunity],
+    hero: portHarcourtService,
+    photos: [portHarcourtBible, portHarcourtService],
     videos: [],
   },
   calgary: {

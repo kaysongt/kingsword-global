@@ -255,14 +255,6 @@ function CommunityGallery({ context }: { context: PublicContext }) {
                   fill
                   sizes="(max-width: 650px) 85vw, 32vw"
                 />
-                <figcaption>
-                  {photo.alt}
-                  <span>
-                    {location.slug === "nigeria"
-                      ? "KingsWord Ikeja · Lagos"
-                      : `KingsWord ${location.name}`}
-                  </span>
-                </figcaption>
               </figure>
             </Reveal>
           ))}
@@ -330,7 +322,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                     : "Plan your visit"}{" "}
                   <ArrowUpRight size={18} />
                 </Link>
-                <a href="#watch" className="kw-button">
+                <a href={media.videos.length ? "#watch" : location.watchUrl ?? "#watch"} className="kw-button">
                   <Play size={15} /> {media.videos.length ? "Experience a service" : "Listen to a service"}
                 </a>
                 {location.slug === "chicago" && (
@@ -368,19 +360,9 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                 fetchPriority="high"
                 sizes="(max-width: 900px) 100vw, 50vw"
               />
-              <span>
-                {location.slug === "nigeria"
-                  ? "Sunday at KingsWord Ikeja, Lagos"
-                  : `This is KingsWord ${location.name}`}
-              </span>
             </div>
           </div>
           <div className="kw-place-bottom">
-            <span>
-              {location.slug === "nigeria"
-                ? "Photographed at KingsWord Ikeja, Lagos"
-                : `The KingsWord ${location.name} family`}
-            </span>
             <a href="#life">
               Discover life here <ArrowDown size={15} />
             </a>
@@ -392,8 +374,9 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
           <Reveal>
             <p className="kw-kicker">YOU BELONG HERE</p>
             <h2>{media.headline}</h2>
-            <p>{location.description}</p>
-            <p>{media.story}</p>
+            {(media.welcomeParagraphs ?? [location.description, media.story]).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
             {location.slug === "dallas" && (
               <div className="kw-place-actions">
                 <a className="kw-text-link" href={DALLAS_LINKS.events}>
@@ -415,11 +398,6 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
               fill
               sizes="(max-width: 650px) 90vw, 45vw"
             />
-            <span>
-              {location.slug === "nigeria"
-                ? "KingsWord Ikeja · Lagos"
-                : `KingsWord ${location.name}`}
-            </span>
           </Reveal>
         </div>
       </section>
