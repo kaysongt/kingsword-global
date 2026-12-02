@@ -502,12 +502,59 @@
   color: var(--kw-hero-muted);
   white-space: nowrap;
 }
-.globe-location-bar > div {
-  display: flex;
+.location-scroll-window {
   flex: 1;
-  justify-content: space-between;
-  gap: 14px;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
+.location-scroll-window::-webkit-scrollbar { display: none; }
+.location-scroll-group {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.location-scroll-group button {
+  margin-right: clamp(26px, 4vw, 64px);
+  white-space: nowrap;
+}
+.globe-location-bar .location-scroll-toggle {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.globe-location-bar :focus-visible {
+  outline: 2px solid var(--kw-hero-gold);
+  outline-offset: -2px;
+}
+.globe-location-bar { min-width: 0; }
+.globe-bar-label { text-transform: uppercase; }
+.globe-pin:not(.is-active):not(:hover):not(:focus-visible) .globe-pin-label { visibility: hidden; }
+.globe-pin:hover, .globe-pin:focus-visible { z-index: 6 !important; }
+.globe-highlight { min-height: 230px; }
+.kw-directory-link { margin-top: 32px; }
+.kw-directory-list { background: var(--kw-surface-soft); }
+.kw-directory-country { margin-top: 40px; }
+.kw-directory-country ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 24px 32px;
+  margin-top: 16px;
+}
+.kw-directory-country li {
+  border-top: 1px solid var(--kw-line);
+  padding: 18px 0;
+  scroll-margin-top: 95px;
+}
+.kw-directory-country li:target { border-top: 3px solid var(--kw-accent); }
+.kw-directory-country h4 { font-weight: 800; }
+.kw-directory-country p { font-size: 14px; margin-top: 4px; }
+.kw-directory-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
 .globe-location-bar button {
   display: flex;
   align-items: center;
@@ -1510,7 +1557,7 @@
   .globe-highlight {
     order: 3;
     max-width: none;
-    min-height: 0;
+    min-height: 230px;
     margin: 4px 0 28px;
     padding-top: 18px;
   }
@@ -1520,11 +1567,7 @@
     margin-top: 18px;
     padding: 13px 0 8px;
   }
-  .globe-location-bar > div {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0 22px;
-  }
+  .globe-location-bar { gap: 12px; }
   .globe-location-bar button {
     font-size: 14px;
     gap: 7px;

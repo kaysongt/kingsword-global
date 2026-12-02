@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { LocationGlobe } from "@/components/location-globe";
+import { LocationGlobe, type GlobeLocation } from "@/components/location-globe";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
+import { DIRECTORY_LOCATIONS, directorySource } from "@/lib/location-directory";
 import { LOCATION_MEDIA } from "@/lib/location-media";
-import { LOCATIONS, locationHref, type PublicContext } from "@/lib/locations";
+import { LOCATIONS, locationHref, mapHref, type PublicContext } from "@/lib/locations";
 
 export function CinematicDirectory({ context }: { context: PublicContext }) {
   return (
@@ -43,17 +44,62 @@ export function CinematicDirectory({ context }: { context: PublicContext }) {
   );
 }
 
+export function ChurchDirectoryList() {
+  const regions = [...new Set(DIRECTORY_LOCATIONS.map((location) => location.region))];
+  return (
+    <section id="more-churches" className="kw-section kw-directory-list">
+      <div className="kw-shell">
+        <h2>More churches by country</h2>
+        {regions.map((region) => (
+          <section key={region} className="kw-directory-country" aria-label={region}>
+            <h3>{region}</h3>
+            <ul>
+              {DIRECTORY_LOCATIONS.filter((location) => location.region === region)
+                .sort((a, b) => a.name.localeCompare(b.name, "en"))
+                .map((location) => (
+                  <li key={location.slug} id={`church-${location.slug}`}>
+                    <h4>{location.name}</h4>
+                    <p>{location.church}</p>
+                    <p>{location.area}</p>
+                    <div className="kw-directory-actions">
+                      <a className="kw-text-link" href={directorySource(location)}>
+                        Church information <ArrowUpRight size={15} />
+                      </a>
+                      <a className="kw-text-link" href={mapHref(`${location.church.startsWith("The New") ? "The New" : "KingsWord"} ${location.name}, ${location.region}`)}>
+                        Find on map <ArrowUpRight size={15} />
+                      </a>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function CinematicHome({ context }: { context: PublicContext }) {
-  const locations = LOCATIONS.map((location) => ({
-    slug: location.slug,
-    name: location.name,
-    region: location.region,
-    href: locationHref(location, context.customDomain),
-    coordinates: LOCATION_MEDIA[location.slug].coordinates,
-    image: LOCATION_MEDIA[location.slug].hero.src,
-    headline: LOCATION_MEDIA[location.slug].headline,
-    photos: LOCATION_MEDIA[location.slug].photos,
-  }));
+  const locations: GlobeLocation[] = LOCATIONS.map((location) => {
+    const media = LOCATION_MEDIA[location.slug];
+    const href = locationHref(location, context.customDomain);
+    return {
+      slug: location.slug, name: location.name, region: location.region,
+      href, visitHref: `${href}#visit`, coordinates: media.coordinates,
+      headline: media.headline, photos: media.photos,
+    };
+  });
+  for (const location of DIRECTORY_LOCATIONS) {
+    const href = `/locations#church-${location.slug}`;
+    locations.push({
+      slug: location.slug, name: location.name, region: location.region,
+      href, visitHref: href, coordinates: location.coordinates,
+      headline: `${location.church} · ${location.area}`, photos: [],
+    });
+  }
+  const firstCities = ["chicago", "leeds", "toronto", "calgary", "port-harcourt"];
+  const order = new Map(firstCities.map((slug, index) => [slug, index]));
+  locations.sort((a, b) => (order.get(a.slug) ?? firstCities.length) - (order.get(b.slug) ?? firstCities.length));
   return (
     <div className="kw-site">
       <PublicNav context={context} />
@@ -94,6 +140,9 @@ export function CinematicHome({ context }: { context: PublicContext }) {
               </p>
             </div>
             <CinematicDirectory context={context} />
+            <Link className="kw-text-link kw-directory-link" href="/locations#more-churches">
+              Browse all locations <ArrowUpRight size={17} />
+            </Link>
           </div>
         </section>
         <section className="kw-photo-statement">

@@ -3,13 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
   MoveUpRight,
 } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { LocationScroller } from "@/components/location-scroller";
 import { coastGlobe, COAST_STOP_SPEED } from "@/lib/globe-motion";
 import {
   geoDistance,
@@ -29,7 +29,7 @@ export type GlobeLocation = {
   region: string;
   href: string;
   coordinates: [number, number];
-  image: string;
+  visitHref: string;
   headline: string;
   photos: ChurchPhoto[];
 };
@@ -56,7 +56,7 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
     inView: true,
   });
 
-  function select(index: number) {
+  const select = useCallback((index: number) => {
     const engine = engineRef.current;
     engine.active = index;
     engine.velocity = [0, 0];
@@ -65,7 +65,7 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
       -locations[index].coordinates[1] + 12,
     ];
     setActive(index);
-  }
+  }, [locations]);
 
   function finishDrag(event: PointerEvent<HTMLCanvasElement>, cancelled = false) {
     const engine = engineRef.current;
@@ -384,7 +384,7 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
                 pinsRef.current[index] = node;
               }}
               className={`globe-pin ${active === index ? "is-active" : ""} pin-${location.slug}`}
-              aria-label={`Visit KingsWord ${location.name}`}
+              aria-label={`Visit the church in ${location.name}`}
             >
               <span className="globe-pin-dot" />
               <span className="globe-pin-label">
@@ -406,13 +406,13 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
           <span>{current.region}</span>
           <div className="globe-highlight-heading">
             <h2>{current.name}</h2>
-            <Link href={`${current.href}#visit`}>
+            <Link href={current.visitHref}>
               Plan a visit <ArrowUpRight size={16} />
             </Link>
           </div>
           <p>{current.headline}</p>
         </div>
-        <div className="globe-mini-gallery" key={current.slug}>
+        {current.photos.length > 0 && <div className="globe-mini-gallery" key={current.slug}>
           <div
             className="globe-gallery-track"
             ref={galleryRef}
@@ -455,26 +455,10 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
               </button>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
 
-      <div className="globe-location-bar">
-        <span className="globe-bar-label">
-          CHOOSE A LOCATION <ArrowRight size={15} />
-        </span>
-        <div>
-          {locations.map((location, index) => (
-            <button
-              key={location.slug}
-              className={active === index ? "is-active" : ""}
-              aria-pressed={active === index}
-              onClick={() => select(index)}
-            >
-              {location.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <LocationScroller locations={locations} active={active} onSelect={select} />
     </section>
   );
 }

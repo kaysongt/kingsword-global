@@ -14,7 +14,7 @@ import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
-import { CinematicDirectory } from "@/components/cinematic-home";
+import { ChurchDirectoryList, CinematicDirectory } from "@/components/cinematic-home";
 import { LOCATION_MEDIA } from "@/lib/location-media";
 import {
   DALLAS_CHILDREN,
@@ -718,6 +718,7 @@ export function CinematicLocationsPage({
           <CinematicDirectory context={context} />
         </div>
       </section>
+      <ChurchDirectoryList />
     </SiteFrame>
   );
 }
