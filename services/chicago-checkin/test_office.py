@@ -18,6 +18,7 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.env = patch.dict(os.environ, {
+            "BREEZE_API_KEY": "", "OFFICE_SECOND_EMAIL": "", "OFFICE_INVITE_RENEWALS": "{}",
             "OFFICE_VENDOR_REFERENCE_READERS": "office@example.test",
             "CHECKIN_DATA": self.temp.name, "OFFICE_INITIAL_EMAIL": "office@example.test",
             "OFFICE_INITIAL_DIGEST": digest("test-secret"), "OFFICE_INITIAL_EXPIRY": str(int(time.time()) + 1200),
@@ -71,6 +72,32 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.member.post("/office/activate", data=details)).status_code, 400)
         self.assertEqual(db.execute("SELECT disabled,invitation FROM office_members").fetchall(),
                          [(1, digest("test-secret"))])
+
+    async def test_failed_invitation_delivery_retry_is_scoped(self):
+        db = app.state.db
+        now = int(time.time())
+        email = "office@example.test"
+        def renew(value, offset, retry=False):
+            os.environ["OFFICE_INVITE_RENEWALS"] = json.dumps({email: {
+                "digest": digest(value), "expires": now + offset, "retry_delivery": retry,
+            }})
+            with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                initialize_office(db)
+            self.assertNotIn(email, str(logs.output))
+            self.assertNotIn(digest(value), str(logs.output))
+            return db.execute("SELECT invitation FROM office_members").fetchone()[0]
+
+        self.assertEqual(renew("first", 3600, True), digest("test-secret"))
+        db.execute("UPDATE office_members SET expires=?", (now - 1,))
+        self.assertEqual(renew("first", 3600), digest("first"))
+        self.assertEqual(renew("second", 3700), digest("first"))
+        self.assertEqual(renew("second", 3700, True), digest("second"))
+        self.assertEqual(renew("first", 3600, True), digest("second"))
+        db.execute("UPDATE office_members SET invitation=?", (digest("staff-issued"),))
+        self.assertEqual(renew("third", 3800, True), digest("staff-issued"))
+        details = {"email": email, "code": "staff-issued", "password": self.password}
+        self.assertEqual((await self.admin.post("/office/activate", data=details)).status_code, 303)
+        self.assertIsNone(renew("fourth", 3900, True))
 
     async def test_staff_reset_keeps_permissions_and_ends_old_sessions_on_use(self):
         await self.admin.post("/office/activate", data={

@@ -49,14 +49,14 @@ def initialize_office(db):
     """)
     db.execute("INSERT OR IGNORE INTO settings VALUES ('office_count_start',?)",
                (datetime.now(LOCAL).date().isoformat(),))
-    # A new invitation can replace an expired bootstrap invitation only. Never
-    # restore a revoked account, replace a password or overwrite a current code.
+    # Only the original office accounts can renew a launch invitation here.
     try:
         renewals = json.loads(os.getenv("OFFICE_INVITE_RENEWALS", "{}"))
     except ValueError:
         renewals = {}
         log.warning("Chicago office invitation renewal settings could not be read.")
     now = int(time.time())
+    provisioned = set()
     for prefix in ("OFFICE_INITIAL", "OFFICE_SECOND"):
         email = os.environ.get(prefix + "_EMAIL", "").strip().lower()
         token_hash = os.environ.get(prefix + "_DIGEST", "")
@@ -65,10 +65,22 @@ def initialize_office(db):
             db.execute("""INSERT OR IGNORE INTO office_members(email, role, invitation, expires)
                           VALUES (?, 'office', ?, ?)""", (email, token_hash, int(expiry)))
             renewal = renewals.get(email) if isinstance(renewals, dict) else None
-            if isinstance(renewal, dict) and renew_pending(db, email, renewal, now):
-                # Identify the delivery slot without recording any email or code.
+            if isinstance(renewal, dict):
+                provisioned.add(email)
                 slot = list(renewals).index(email) + 1
-                log.info("Chicago office invitation %d ready for delivery.", slot)
+                if renew_pending(db, email, renewal, now):
+                    log.info("Chicago office invitation %d ready for delivery.", slot)
+                else:
+                    state = db.execute("""SELECT CASE WHEN disabled OR role!='office' THEN 'ineligible'
+                        WHEN verifier IS NOT NULL THEN 'already activated'
+                        WHEN expires>? THEN 'another invitation pending'
+                        ELSE 'renewal not applied' END FROM office_members WHERE email=?""",
+                        (now, email)).fetchone()
+                    log.info("Chicago office invitation %d skipped: %s.", slot, state[0])
+    if isinstance(renewals, dict):
+        for slot, email in enumerate(renewals, 1):
+            if email not in provisioned:
+                log.warning("Chicago office invitation %d skipped: check launch configuration.", slot)
 
 
 def renew_pending(db, email, renewal, now):
@@ -78,13 +90,23 @@ def renew_pending(db, email, renewal, now):
         return
     if not isinstance(expires, int) or not now < expires <= now + 7 * 86400:
         return
-    db.execute("""UPDATE office_members SET invitation=?, expires=?
-        WHERE email=? AND role='office' AND disabled=0 AND verifier IS NULL
-        AND invitation IS NOT NULL AND invitation<>? AND expires<=?""",
-        (token_hash, expires, email, token_hash, now))
-    return db.execute("""SELECT 1 FROM office_members WHERE email=? AND role='office'
-        AND disabled=0 AND verifier IS NULL AND invitation=? AND expires=?""",
-        (email, token_hash, expires)).fetchone()
+    # If private delivery fails, allow an explicit retry only against the previous
+    # launch renewal. A newer code issued in Staff access always wins.
+    marker = "office_renewal_" + digest(email)
+    retry = renewal.get("retry_delivery") is True
+    from pilot import transaction
+    with transaction(db):
+        db.execute("""UPDATE office_members SET invitation=?, expires=?
+            WHERE email=? AND role='office' AND disabled=0 AND verifier IS NULL
+            AND invitation IS NOT NULL AND invitation<>? AND (expires<=? OR
+              (? AND expires<? AND invitation=(SELECT value FROM settings WHERE name=?)))""",
+            (token_hash, expires, email, token_hash, now, retry, expires, marker))
+        ready = db.execute("""SELECT 1 FROM office_members WHERE email=? AND role='office'
+            AND disabled=0 AND verifier IS NULL AND invitation=? AND expires=?""",
+            (email, token_hash, expires)).fetchone()
+        if ready:
+            db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (marker, token_hash))
+        return ready
 
 
 def valid_email(email):
