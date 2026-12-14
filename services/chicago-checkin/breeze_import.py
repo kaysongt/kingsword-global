@@ -23,6 +23,7 @@ PAGE = 50
 
 
 def initialize(db):
+    history_schema(db)
     db.executescript("""
         CREATE TABLE IF NOT EXISTS breeze_directory (
             pid TEXT PRIMARY KEY, first TEXT NOT NULL, last TEXT NOT NULL, match_key TEXT,
@@ -153,23 +154,13 @@ async def attendance(chosen, end):
         d = date.fromisoformat(day)
         if d.weekday() != 6 or not start <= d <= end:
             continue
-        services = [k for k, name in events.items() if re.search(
-            r"\b(?:sg[ -]?sunday|sunday(?: morning)?(?: worship)? service|sunday worship|sunday celebration|sunday am)\b",
-            name.strip(), re.I)]
+        services = [k for k, name in events.items() if identifier(k) and service_name(name)]
         if len(services) != 1:
             skipped += 1
             continue
         instance = services[0]
         records = await breeze.api("events/attendance/list", instance_id=instance, type="person", details="false")
-        if not isinstance(records, list):
-            raise ValueError("attendance list")
-        ids = set()
-        for record in records:
-            if not isinstance(record, dict) or str(record.get("instance_id")) != instance:
-                raise ValueError("attendance source")
-            pid = identifier(record.get("person_id"))
-            if pid:
-                ids.add(pid)
+        ids = attendance_ids(records, instance)
         recorded += len(ids)
         results[instance] = (day, ids.intersection(chosen))
     return results, skipped, recorded
@@ -285,7 +276,15 @@ async def startup(app):
     app.state.db.execute("""UPDATE breeze_imports SET state='Interrupted',finished=CURRENT_TIMESTAMP
         WHERE state='Reading'""")
     if re.fullmatch(r"[a-zA-Z0-9_-]{6,48}", key) and scope in SCOPES:
-        await run(app, "operator-" + key, scope)
+        job = "operator-" + key
+        await run(app, job, scope)
+        if scope == "full" and os.getenv("BREEZE_API_KEY"):
+            row = app.state.db.execute("""SELECT report FROM breeze_imports
+                WHERE job=? AND scope='full' AND state IN ('Complete','Review')""", (job,)).fetchone()
+            if row:
+                end = json.loads(row[0]).get("end")
+                if end:
+                    await backfill(app.state.db, date.fromisoformat(end))
 
 
 @router.get("/breeze")
@@ -302,7 +301,13 @@ async def browse(request: Request, q: str = ""):
         FROM breeze_directory d LEFT JOIN breeze_history h ON d.pid=h.pid
         GROUP BY d.pid ORDER BY d.last COLLATE NOCASE,d.first COLLATE NOCASE""").fetchall()
     filtered = [r for r in rows if not query or query in " ".join(r[0:3]).casefold()]
+    visits = defaultdict(list)
+    for pid, day in db.execute("SELECT DISTINCT pid,day FROM breeze_history ORDER BY day DESC"):
+        visits[pid].append(day)
+    services = db.execute("""SELECT day, COUNT(DISTINCT pid) FROM breeze_history
+        WHERE pid IN (SELECT pid FROM breeze_directory) GROUP BY day ORDER BY day DESC""").fetchall()
     return render("breeze_import.html", user=user, rows=filtered, total=len(rows), q=q[:100],
+                  history=history_status(db), visits=visits, services=services,
                   report=json.loads(recent[3]) if recent else {}, recent=recent, scopes=SCOPES)
 
 
@@ -317,8 +322,118 @@ async def refresh(request: Request):
         return invalid(user,"Choose a connected Breeze source.","/office/breeze")
     task = request.app.state.import_task
     if task and not task.done():
-        return redirect("/breeze")
+        return invalid(user,"An import is already running. Review the current progress before refreshing.","/office/breeze")
     from secrets import token_hex
     job = "staff-" + token_hex(12)
     request.app.state.import_task = asyncio.create_task(run(request.app, job, scope))
     return redirect("/breeze")
+
+
+def history_schema(db):
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS breeze_service_reads (
+            instance TEXT PRIMARY KEY, day TEXT NOT NULL, result TEXT NOT NULL,
+            listed INTEGER, linked INTEGER, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS breeze_years (
+            start TEXT NOT NULL, finish TEXT NOT NULL, skipped INTEGER NOT NULL, services INTEGER NOT NULL,
+            PRIMARY KEY(start,finish));
+    """)
+
+
+def history_status(db):
+    total, checked, failed, listed, linked = db.execute("""SELECT COUNT(*),
+        COALESCE(SUM(result='Read'),0), COALESCE(SUM(result='Review'),0),
+        COALESCE(SUM(listed),0), COALESCE(SUM(linked),0) FROM breeze_service_reads""").fetchone()
+    days, visits, people, first, last = db.execute("""SELECT count(DISTINCT day),count(*),
+        count(DISTINCT pid),min(day),max(day) FROM (SELECT DISTINCT day,pid FROM breeze_history
+        WHERE pid IN (SELECT pid FROM breeze_directory))""").fetchone()
+    skipped = db.execute("SELECT COALESCE(SUM(skipped),0) FROM breeze_years").fetchone()[0]
+    return dict(total=total, checked=checked, failed=failed, listed=listed, linked=linked,
+                days=days, visits=visits, people=people, first=first, last=last, skipped=skipped)
+
+
+def service_name(name):
+    cleaned = " ".join(name.lower().split())
+    return bool(re.search(r"\b(sg[ -]?sunday|sunday(?: morning)?(?: worship)? service|sunday worship|sunday celebration|sunday am)\b",cleaned)
+                and not re.search(r"\b(youth|kid[s]?|children|teens?|volunteers?|rehearsal|training|test|setup|pre[- ]service)\b",cleaned))
+
+
+async def calendar_range(start, end):
+    try:
+        return await breeze.dated_events(start.isoformat(),end.isoformat())
+    except ValueError as exc:
+        if (end-start).days < 10 or "complete event list" not in str(exc):
+            raise
+        mid = start + (end-start)//2
+        return {**await calendar_range(start, mid), **await calendar_range(mid+timedelta(days=1),end)}
+
+
+async def discover_services(db, end):
+    ranges = [(date(year,1,1),min(end,date(year,12,31))) for year in range(end.year,2014,-1)]
+    ranges.append((date(1990,1,1),date(2014,12,31)))
+    for start, finish in ranges:
+        if db.execute("SELECT 1 FROM breeze_years WHERE start=? AND finish=?",(str(start),str(finish))).fetchone():
+            continue
+        events = await calendar_range(start, finish)
+        skipped = 0
+        services = []
+        for day, items in events.items():
+            sunday = date.fromisoformat(day)
+            if not start <= sunday <= finish or sunday.weekday() != 6:
+                continue
+            matches = [key for key,name in items.items() if identifier(key) and service_name(name)]
+            skipped += int(not matches)
+            services.extend((key, day) for key in matches)
+        with transaction(db):
+            db.executemany("INSERT OR IGNORE INTO breeze_service_reads(instance,day,result) VALUES(?,?,'Pending')",services)
+            db.execute("INSERT INTO breeze_years VALUES(?,?,?,?)",(str(start),str(finish),skipped,len(services)))
+        log.info("Chicago Breeze history year=%d services=%d other_dates=%d",start.year,len(services),skipped)
+
+
+def attendance_ids(records, instance):
+    if isinstance(records,dict) and records and all(identifier(k) for k in records):
+        records = list(records.values())
+    if not isinstance(records,list):
+        raise ValueError("attendance list")
+    people=set()
+    for row in records:
+        if not isinstance(row,dict) or str(row.get("instance_id")) != instance:
+            raise ValueError("attendance source")
+        pid=identifier(row.get("person_id"))
+        if pid:
+            people.add(pid)
+    return people
+
+
+async def backfill(db, end):
+    if not db.execute("SELECT 1 FROM breeze_directory").fetchone():
+        return
+    try:
+        await discover_services(db, end)
+        log.info("Chicago Breeze history inventory %s",json.dumps(history_status(db)))
+        work = db.execute("""SELECT instance,day FROM breeze_service_reads WHERE result!='Read'
+            ORDER BY CASE WHEN day BETWEEN '2023-01-01' AND '2024-01-07' THEN 0 ELSE 1 END, day DESC""").fetchall()
+        failures = 0
+        for n,(instance,day) in enumerate(work,1):
+            try:
+                records = await breeze.api("events/attendance/list",instance_id=instance,type="person",details="false")
+                ids = attendance_ids(records,instance)
+            except ValueError as exc:
+                db.execute("UPDATE breeze_service_reads SET result='Review' WHERE instance=?",(instance,))
+                failures += 1
+                if failures >= 3:
+                    log.warning("Chicago Breeze history paused after consecutive errors (%s).",
+                                str(exc) if str(exc) in ("attendance list","attendance source") else "read")
+                    return
+                continue
+            failures = 0
+            with transaction(db):
+                matches = ids.intersection(r[0] for r in db.execute("SELECT pid FROM breeze_directory"))
+                db.executemany("INSERT OR IGNORE INTO breeze_history VALUES(?,?,?)",[(instance,day,pid) for pid in matches])
+                db.execute("""UPDATE breeze_service_reads SET result='Read', listed=?, linked=?,
+                    updated=CURRENT_TIMESTAMP WHERE instance=?""",(len(ids),len(matches),instance))
+            if n == 1 or n % 20 == 0:
+                log.info("Chicago Breeze history progress %s",json.dumps(history_status(db)))
+        log.info("Chicago Breeze history finished %s",json.dumps(history_status(db)))
+    except Exception as exc:
+        log.warning("Chicago Breeze history paused (%s).",type(exc).__name__)

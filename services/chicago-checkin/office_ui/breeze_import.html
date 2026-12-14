@@ -21,6 +21,20 @@
 {% if report.services is defined %}<article><h3>Last 12 Sundays</h3><p>{{ report.recorded }} Breeze attendance records across {{ report.services }} services reviewed through {{ report.end }}. {{ report.marks }} linked to this import.</p><small>{{ report.skipped }} dates need a service selection.</small></article>{% endif %}
 </section>{% endif %}
 {% endif %}
+{% if history.total %}
+<section>
+<h2>Recorded Sunday attendance</h2>
+<div class="band"><div>
+<p>{{ history.checked }} of {{ history.total }} services read{% if history.failed %} · {{ history.failed }} need review{% endif %}</p>
+{% if history.checked < history.total %}<progress aria-label="Services read" value="{{ history.checked }}" max="{{ history.total }}"></progress><small> Reload to see the latest counts.</small>{% endif %}
+{% if history.first %}<small>{{ history.first }} through {{ history.last }}</small>{% endif %}
+</div>
+<div class="metrics"><div><b>{{ history.visits }}</b><span>Person visits</span></div><div><b>{{ history.people }}</b><span>People</span></div><div><b>{{ history.days }}</b><span>Sundays recorded</span></div></div></div>
+<p>Each person counts once per Sunday. These totals include only profiles in the Chicago directory. A Sunday with no records does not count as an absence.</p>
+{% if services %}<details><summary>Review attendance by Sunday</summary>
+<div class="tablebox"><table><thead><tr><th>Sunday</th><th>People in this directory</th></tr></thead><tbody>{% for day,n in services %}<tr><th scope="row">{{ day }}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+</section>
+{% endif %}
 <section>
 <form class="pilot-form" action="/office/breeze" method="get">
 <label>Find a profile<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name or Breeze ID"></label>
@@ -30,7 +44,7 @@
 <div class="tablebox"><table><thead><tr><th>Name</th><th>First welcome card</th><th>Connect signup</th><th>Recorded Sundays</th><th>Last recorded visit</th></tr></thead><tbody>
 {% for pid,first,last,visit,signup,n,last_seen,on_roster in rows %}
 <tr><th scope="row">{{ first }} {{ last }}<small class="prior">Breeze ID {{ pid }}{% if on_roster %} · On roster{% endif %}</small></th>
-<td>{{ visit or '—' }}</td><td>{{ signup or '—' }}</td><td>{{ n or '—' }}</td><td>{{ last_seen or '—' }}</td></tr>
+<td>{{ visit or '—' }}</td><td>{{ signup or '—' }}</td><td>{% if n %}<details><summary>{{ n }} · View dates</summary>{% for date in visits[pid] %}<small class="prior">{{ date }}</small>{% endfor %}</details>{% else %}—{% endif %}</td><td>{{ last_seen or '—' }}</td></tr>
 {% endfor %}</tbody></table></div>
 {% else %}<p>{{ 'No profile matches this search.' if q else 'No profiles imported yet.' }}</p>{% endif %}
 </section>

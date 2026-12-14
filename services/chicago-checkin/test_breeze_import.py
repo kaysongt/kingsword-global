@@ -105,3 +105,32 @@ class ImportTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(self.db.execute("SELECT match_key FROM breeze_directory WHERE pid='12'").fetchone()[0])
             self.assertEqual(self.db.execute("SELECT pid FROM breeze_history").fetchall(),[("11",)])
             self.assertEqual(sync.select_people({"11": ("Someone","Else",set())},{"office@example.test"},b"x","pilot")[1],set())
+
+    async def test_history_resumes_and_deduplicates_people_per_sunday(self):
+        from datetime import date
+        await sync.run(app, "recent", "full")
+        async def history(resource, **kwargs):
+            if resource=="events":
+                if kwargs["start"]=="2023-01-01":
+                    return [dict(id=k,name=name,start_datetime="2023-10-01 10:00:00") for k,name in
+                            (("72","SG-Sunday"),("73","Sunday Service"),("74","Children's Sunday Service"))]
+                return []
+            if resource=="events/attendance/list":
+                self.assertIn(kwargs["instance_id"],("72","73"))
+                return [dict(instance_id=kwargs["instance_id"],person_id=pid) for pid in ("11","11","999")]
+            self.fail("Must only read Breeze")
+        self.api.side_effect = history
+        self.api.reset_mock()
+        with self.assertLogs("uvicorn.error",level="INFO"):
+            await sync.backfill(self.db,date(2025,2,9))
+        count = self.api.await_count
+        self.assertEqual(count,14)
+        await sync.backfill(self.db,date(2025,2,9))
+        self.assertEqual(self.api.await_count,count)
+        report = sync.history_status(self.db)
+        self.assertEqual((report["checked"],report["visits"],report["days"],report["listed"]),(2,3,2,4))
+        page = await self.admin.get("/office/breeze")
+        self.assertIn("2023-10-01",page.text)
+        self.assertIn("2 of 2 services read",page.text)
+        self.assertNotIn("999",page.text.split("<table>")[-1].split("</table>")[0])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM pilot_marks").fetchone(),(0,))
