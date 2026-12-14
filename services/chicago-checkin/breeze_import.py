@@ -304,10 +304,17 @@ async def browse(request: Request, q: str = ""):
     visits = defaultdict(list)
     for pid, day in db.execute("SELECT DISTINCT pid,day FROM breeze_history ORDER BY day DESC"):
         visits[pid].append(day)
-    services = db.execute("""SELECT day, COUNT(DISTINCT pid) FROM breeze_history
-        WHERE pid IN (SELECT pid FROM breeze_directory) GROUP BY day ORDER BY day DESC""").fetchall()
+    services = db.execute("""WITH recorded AS (
+            SELECT day,SUM(listed) AS records FROM breeze_service_reads
+            WHERE result='Read' AND listed > 0 GROUP BY day),
+        active AS (SELECT day, COUNT(DISTINCT pid) AS people FROM breeze_history
+            WHERE pid IN (SELECT pid FROM breeze_directory) GROUP BY day)
+        SELECT day,records,COALESCE(people,0) FROM recorded LEFT JOIN active USING(day)
+        UNION ALL SELECT day,NULL,people FROM active WHERE day NOT IN (SELECT day FROM recorded)
+        ORDER BY day DESC""").fetchall()
+    other = db.execute("SELECT day,listed FROM breeze_review_days ORDER BY day DESC").fetchall()
     return render("breeze_import.html", user=user, rows=filtered, total=len(rows), q=q[:100],
-                  history=history_status(db), visits=visits, services=services,
+                  history=history_status(db), visits=visits, services=services, other=other,
                   report=json.loads(recent[3]) if recent else {}, recent=recent, scopes=SCOPES)
 
 
@@ -334,6 +341,8 @@ def history_schema(db):
         CREATE TABLE IF NOT EXISTS breeze_service_reads (
             instance TEXT PRIMARY KEY, day TEXT NOT NULL, result TEXT NOT NULL,
             listed INTEGER, linked INTEGER, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS breeze_review_days (
+            day TEXT PRIMARY KEY, listed INTEGER);
         CREATE TABLE IF NOT EXISTS breeze_years (
             start TEXT NOT NULL, finish TEXT NOT NULL, skipped INTEGER NOT NULL, services INTEGER NOT NULL,
             PRIMARY KEY(start,finish));
@@ -405,14 +414,49 @@ def attendance_ids(records, instance):
     return people
 
 
+async def review_other_dates(db):
+    # Count unclassified events without attaching them to a worship service or person.
+    for start, finish, skipped in db.execute("SELECT start, finish, skipped FROM breeze_years WHERE skipped>0").fetchall():
+        count = db.execute("""SELECT COUNT(*) FROM breeze_review_days
+            WHERE day BETWEEN ? AND ? AND listed IS NOT NULL""", (start, finish)).fetchone()[0]
+        if count >= skipped:
+            continue
+        events = await calendar_range(date.fromisoformat(start),date.fromisoformat(finish))
+        for day, items in events.items():
+            if not start <= day <= finish or date.fromisoformat(day).weekday() != 6:
+                continue
+            if any(service_name(name) for name in items.values()):
+                continue
+            if db.execute("SELECT 1 FROM breeze_review_days WHERE day=? AND listed IS NOT NULL",(day,)).fetchone():
+                continue
+            seen = set()
+            try:
+                for instance in items:
+                    if not identifier(instance):
+                        raise ValueError("unverified event")
+                    records = await breeze.api("events/attendance/list",instance_id=instance,type="person",details="false")
+                    seen.update(attendance_ids(records,instance))
+                listed = len(seen)
+            except ValueError:
+                listed = None
+            db.execute("INSERT OR REPLACE INTO breeze_review_days VALUES(?,?)",(day,listed))
+    result = db.execute("""SELECT COUNT(*),COUNT(listed),COALESCE(SUM(listed),0)
+        FROM breeze_review_days""").fetchone()
+    log.info("Chicago Breeze history other_dates=%d checked=%d records=%d",*result)
+
+
 async def backfill(db, end):
     if not db.execute("SELECT 1 FROM breeze_directory").fetchone():
         return
     try:
         await discover_services(db, end)
         log.info("Chicago Breeze history inventory %s",json.dumps(history_status(db)))
+        try:
+            await review_other_dates(db)
+        except ValueError:
+            log.warning("Chicago Breeze history needs review for unclassified Sunday dates.")
         work = db.execute("""SELECT instance,day FROM breeze_service_reads WHERE result!='Read'
-            ORDER BY CASE WHEN day BETWEEN '2023-01-01' AND '2024-01-07' THEN 0 ELSE 1 END, day DESC""").fetchall()
+            ORDER BY day DESC""").fetchall()
         failures = 0
         for n,(instance,day) in enumerate(work,1):
             try:

@@ -134,3 +134,13 @@ class ImportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("2 of 2 services read",page.text)
         self.assertNotIn("999",page.text.split("<table>")[-1].split("</table>")[0])
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM pilot_marks").fetchone(),(0,))
+
+    async def test_other_events_are_not_worship_attendance(self):
+        self.db.execute("INSERT INTO breeze_years VALUES('2023-01-01','2023-12-31',1,0)")
+        self.api.side_effect = [[{"id":"123","start_datetime":"2023-04-02 13:00:00","name":"Volunteer meeting"}],
+                                [{"instance_id":"123","person_id":"99"}]]
+        await sync.review_other_dates(self.db)
+        await sync.review_other_dates(self.db)
+        self.assertEqual(self.api.await_count,2)
+        self.assertEqual(self.db.execute("SELECT * FROM breeze_review_days").fetchall(),[("2023-04-02",1)])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM breeze_history").fetchone(),(0,))

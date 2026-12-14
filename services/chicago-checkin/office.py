@@ -299,7 +299,8 @@ async def dashboard(request: Request):
     from service_window import overview
     sunday = overview(request) if user["role"] == "office" else None
     return render("dashboard.html", finance=can_finance(user), user=user, since=since,
-                  today=today.isoformat(), totals=totals, sunday=sunday)
+                  today=today.isoformat(), totals=totals, sunday=sunday,
+                  imported_people=db.execute("SELECT COUNT(*) FROM breeze_directory").fetchone()[0] if sunday else None)
 
 
 def require_office(request):

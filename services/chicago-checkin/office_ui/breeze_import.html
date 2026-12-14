@@ -16,23 +16,27 @@
 <section class="grid">
 {% for key,label in [('visit','Welcome cards'),('connect','Connect registrations')] %}
 {% if report.get(key) %}{% set data=report[key] %}
-<article><h3>{{ label }}</h3><p>{{ data.linked }} imported profiles linked</p><small>{{ data.total }} entries in Breeze · {{ data.unlinked }} without a profile link</small></article>
+<article><h3>{{ label }}</h3><p>{{ data.linked }} imported profiles linked</p><small>{{ data.total }} entries in Breeze · {{ data.unlinked }} without a profile link</small><a href="{{ breeze }}/forms/entries/{{ '1057466' if key=='visit' else '729562' }}">Review form entries in Breeze</a></article>
 {% endif %}{% endfor %}
 {% if report.services is defined %}<article><h3>Last 12 Sundays</h3><p>{{ report.recorded }} Breeze attendance records across {{ report.services }} services reviewed through {{ report.end }}. {{ report.marks }} linked to this import.</p><small>{{ report.skipped }} dates need a service selection.</small></article>{% endif %}
 </section>{% endif %}
 {% endif %}
 {% if history.total %}
 <section>
-<h2>Recorded Sunday attendance</h2>
+<h2 id="history">Recorded Sunday attendance</h2>
 <div class="band"><div>
 <p>{{ history.checked }} of {{ history.total }} services read{% if history.failed %} · {{ history.failed }} need review{% endif %}</p>
 {% if history.checked < history.total %}<progress aria-label="Services read" value="{{ history.checked }}" max="{{ history.total }}"></progress><small> Reload to see the latest counts.</small>{% endif %}
 {% if history.first %}<small>{{ history.first }} through {{ history.last }}</small>{% endif %}
 </div>
-<div class="metrics"><div><b>{{ history.visits }}</b><span>Person visits</span></div><div><b>{{ history.people }}</b><span>People</span></div><div><b>{{ history.days }}</b><span>Sundays recorded</span></div></div></div>
+<div class="metrics"><div><b>{{ history.visits }}</b><span>Sunday visits</span></div><div><b>{{ history.people }}</b><span>People</span></div><div><b>{{ history.days }}</b><span>Sundays recorded</span></div></div></div>
 <p>Each person counts once per Sunday. These totals include only profiles in the Chicago directory. A Sunday with no records does not count as an absence.</p>
+<p>Across the services read, Breeze lists {{ history.listed }} attendance records. {{ history.linked }} matched currently imported profiles. The remaining {{ history.listed - history.linked }} are counted only in the service totals.</p>
+{% if other %}<details><summary>{{ other|length }} other Sunday dates excluded from worship totals</summary>
+<p>The events on these dates were not identified as Sunday services. Review them in <a href="{{ breeze }}/r/events">Breeze Events</a>.</p>
+{% for day,n in other %}<p>{{ day }} · {{ n if n is not none else 'Unverified' }} recorded</p>{% endfor %}</details>{% endif %}
 {% if services %}<details><summary>Review attendance by Sunday</summary>
-<div class="tablebox"><table><thead><tr><th>Sunday</th><th>People in this directory</th></tr></thead><tbody>{% for day,n in services %}<tr><th scope="row">{{ day }}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+<div class="tablebox"><table><thead><tr><th>Sunday</th><th>All Breeze records</th><th>People in this directory</th></tr></thead><tbody>{% for day,listed,n in services %}<tr><th scope="row">{{ day }}</th><td>{{ listed if listed is not none else '—' }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
 </section>
 {% endif %}
 <section>
