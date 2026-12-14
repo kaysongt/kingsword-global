@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -27,6 +28,7 @@ COOKIE = "__Host-kw-chicago-office"
 ROLES = {"office": "Office admin", "leader": "Ministry leader"}
 LOCAL = ZoneInfo("America/Chicago")
 hash_slots = asyncio.Semaphore(2)
+log = logging.getLogger("uvicorn.error")
 
 
 def digest(value):
@@ -47,6 +49,14 @@ def initialize_office(db):
     """)
     db.execute("INSERT OR IGNORE INTO settings VALUES ('office_count_start',?)",
                (datetime.now(LOCAL).date().isoformat(),))
+    # A new invitation can replace an expired bootstrap invitation only. Never
+    # restore a revoked account, replace a password or overwrite a current code.
+    try:
+        renewals = json.loads(os.getenv("OFFICE_INVITE_RENEWALS", "{}"))
+    except ValueError:
+        renewals = {}
+        log.warning("Chicago office invitation renewal settings could not be read.")
+    now = int(time.time())
     for prefix in ("OFFICE_INITIAL", "OFFICE_SECOND"):
         email = os.environ.get(prefix + "_EMAIL", "").strip().lower()
         token_hash = os.environ.get(prefix + "_DIGEST", "")
@@ -54,6 +64,27 @@ def initialize_office(db):
         if valid_email(email) and re.fullmatch(r"[a-f0-9]{64}", token_hash) and expiry.isdigit():
             db.execute("""INSERT OR IGNORE INTO office_members(email, role, invitation, expires)
                           VALUES (?, 'office', ?, ?)""", (email, token_hash, int(expiry)))
+            renewal = renewals.get(email) if isinstance(renewals, dict) else None
+            if isinstance(renewal, dict) and renew_pending(db, email, renewal, now):
+                # Identify the delivery slot without recording any email or code.
+                slot = list(renewals).index(email) + 1
+                log.info("Chicago office invitation %d ready for delivery.", slot)
+
+
+def renew_pending(db, email, renewal, now):
+    token_hash = renewal.get("digest")
+    expires = renewal.get("expires")
+    if not isinstance(token_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", token_hash):
+        return
+    if not isinstance(expires, int) or not now < expires <= now + 7 * 86400:
+        return
+    db.execute("""UPDATE office_members SET invitation=?, expires=?
+        WHERE email=? AND role='office' AND disabled=0 AND verifier IS NULL
+        AND invitation IS NOT NULL AND invitation<>? AND expires<=?""",
+        (token_hash, expires, email, token_hash, now))
+    return db.execute("""SELECT 1 FROM office_members WHERE email=? AND role='office'
+        AND disabled=0 AND verifier IS NULL AND invitation=? AND expires=?""",
+        (email, token_hash, expires)).fetchone()
 
 
 def valid_email(email):
@@ -160,7 +191,11 @@ async def login(request: Request):
                      (email,)).fetchone()
     candidate = await password_hash(password[:256], row[0] if row else b"chicago-dummy-salt")
     if row and len(password) <= 256 and hmac.compare_digest(candidate, row[1]):
-        return signed_in(request, email)
+        # A reset or revocation can complete during the password hash.
+        current = db.execute("SELECT 1 FROM office_members WHERE email=? AND disabled=0 AND verifier=?",
+                             (email, row[1])).fetchone()
+        if current:
+            return signed_in(request, email)
     return render("entry.html", 401, error="Check your email and password, or use your private setup code.")
 
 
@@ -174,15 +209,19 @@ async def activate(request: Request):
         return render("entry.html", 422, activate=True, error="Choose a password between 15 and 256 characters.")
     token = digest(data.get("code", "").strip())
     db = request.app.state.db
-    eligible = "email=? AND invitation=? AND expires>? AND disabled=0 AND verifier IS NULL"
+    eligible = "email=? AND invitation=? AND expires>? AND disabled=0"
     if db.execute("SELECT 1 FROM office_members WHERE " + eligible, (email, token, int(time.time()))).fetchone():
         salt = secrets.token_bytes(16)
         verifier = await password_hash(password, salt)
-        changed = db.execute("UPDATE office_members SET salt=?,verifier=?,invitation=NULL,expires=NULL WHERE " + eligible,
-                             (salt, verifier, email, token, int(time.time()))).rowcount
-        if changed:
-            return signed_in(request, email)
-    return render("entry.html", 400, activate=True, error="This email and setup code could not be used. Ask a Chicago office admin for a new code.")
+        from pilot import transaction
+        with transaction(db):
+            changed = db.execute("UPDATE office_members SET salt=?,verifier=?,invitation=NULL,expires=NULL WHERE " + eligible,
+                                 (salt, verifier, email, token, int(time.time()))).rowcount
+            if changed:
+                db.execute("DELETE FROM office_sessions WHERE email=?", (email,))
+                return signed_in(request, email)
+    return render("entry.html", 400, activate=True, email=email,
+                  error="Check the email and the latest code from the Chicago office. If it expired or was used, request a new code.")
 
 
 @router.post("/logout")
@@ -208,7 +247,10 @@ async def dashboard(request: Request):
     totals = dict(db.execute("SELECT kind,SUM(total) FROM office_form_totals WHERE day BETWEEN ? AND ? GROUP BY kind",
                              (since, today.isoformat())))
     from office_tools import can_finance
-    return render("dashboard.html", finance=can_finance(user), user=user, since=since, today=today.isoformat(), totals=totals)
+    from service_window import overview
+    sunday = overview(request) if user["role"] == "office" else None
+    return render("dashboard.html", finance=can_finance(user), user=user, since=since,
+                  today=today.isoformat(), totals=totals, sunday=sunday)
 
 
 def require_office(request):
@@ -253,6 +295,13 @@ async def change_access(request: Request):
     if not valid_email(email) or email == user["email"]:
         return manage_page(db, user, error="Enter another Chicago staff member’s email.", status=422)
     row = db.execute("SELECT role, verifier, disabled FROM office_members WHERE email=?", (email,)).fetchone()
+    if action == "reissue" and row and not row[2]:
+        token = secrets.token_urlsafe(24)
+        reset = row[1] is not None
+        lifetime = 3600 if reset else 7 * 86400
+        db.execute("UPDATE office_members SET invitation=?,expires=? WHERE email=? AND disabled=0",
+                   (digest(token), int(time.time()) + lifetime, email))
+        return manage_page(db, user, invited=email, code=token, reset=reset)
     if action == "revoke" and row and not row[2]:
         db.execute("UPDATE office_members SET disabled=1, invitation=NULL, expires=NULL WHERE email=?", (email,))
         db.execute("DELETE FROM office_sessions WHERE email=?", (email,))

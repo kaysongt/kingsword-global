@@ -25,6 +25,27 @@ class MinistryTests(unittest.IsolatedAsyncioTestCase):
     async def post(self,path,**data):
         return await self.admin.post("/office/"+path,data={"csrf":self.csrf,**data})
 
+    async def test_calendar_readiness_is_private_and_never_writes_attendance(self):
+        self.assertEqual((await self.member.post("/office/calendar-check")).status_code, 303)
+        sunday = sundays.upcoming()
+        previous = sunday - timedelta(days=7)
+        with patch.dict(os.environ, BREEZE_API_KEY="test"), patch("breeze_attendance.api") as api:
+            api.return_value = [{"id": "105", "start_datetime": f"{sunday} 10:00:00",
+                                 "name": "Private service name"}]
+            self.assertEqual((await self.post("calendar-check")).status_code, 303)
+            api.assert_awaited_once_with("events", start=str(previous), end=str(sunday))
+            result = await self.admin.get("/office")
+            self.assertIn("1 Sunday event found", result.text)
+            self.assertNotIn("Private service name", result.text)
+            api.return_value = []
+            await self.post("calendar-check")
+            self.assertIn("No events found", (await self.admin.get("/office")).text)
+            api.return_value = {"error": "unauthorized"}
+            with self.assertLogs("uvicorn.error", level="WARNING"):
+                await self.post("calendar-check")
+            self.assertIn("event list was unavailable", (await self.admin.get("/office")).text)
+            self.assertEqual(self.db.execute("SELECT COUNT(*) FROM ministry_delivery").fetchone()[0], 0)
+
     async def test_requests_permissions_and_publication(self):
         for kind in ministry.REQUESTS:
             self.assertEqual((await self.member.get("/ministry/request/"+kind)).status_code,200)

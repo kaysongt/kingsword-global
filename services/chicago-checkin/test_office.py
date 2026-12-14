@@ -1,5 +1,6 @@
 """Role boundaries, invitations and Sunday totals use temporary data only."""
 import os
+import json
 import re
 import tempfile
 import time
@@ -43,6 +44,62 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(form.headers["referrer-policy"], "same-origin")
                 opaque = await self.member.post(action, data={"email":"office@example.test"}, headers={"origin":"null"})
                 self.assertEqual(opaque.status_code, 403)
+
+    async def test_expired_launch_invitation_can_be_replaced_once(self):
+        db = app.state.db
+        email = "office@example.test"
+        now = int(time.time())
+        renewal = {"digest": digest("fresh-code"), "expires": now + 3600}
+        os.environ["OFFICE_INVITE_RENEWALS"] = json.dumps({
+            email: renewal, "unknown@example.test": renewal,
+        })
+        initialize_office(db)
+        self.assertEqual(db.execute("SELECT invitation FROM office_members").fetchall(),
+                         [(digest("test-secret"),)])
+        db.execute("UPDATE office_members SET expires=?", (now - 1,))
+        initialize_office(db)
+        details = {"email": email, "code": "test-secret", "password": self.password}
+        self.assertEqual((await self.admin.post("/office/activate", data=details)).status_code, 400)
+        details["code"] = "fresh-code"
+        self.assertEqual((await self.admin.post("/office/activate", data=details)).status_code, 303)
+        initialize_office(db)
+        self.assertEqual((await self.member.post("/office/activate", data=details)).status_code, 400)
+        self.assertEqual((await self.admin.get("/office")).status_code, 200)
+        db.execute("UPDATE office_members SET disabled=1,verifier=NULL,invitation=?,expires=?",
+                   (digest("test-secret"), now - 1))
+        initialize_office(db)
+        self.assertEqual((await self.member.post("/office/activate", data=details)).status_code, 400)
+        self.assertEqual(db.execute("SELECT disabled,invitation FROM office_members").fetchall(),
+                         [(1, digest("test-secret"))])
+
+    async def test_staff_reset_keeps_permissions_and_ends_old_sessions_on_use(self):
+        await self.admin.post("/office/activate", data={
+            "email": "office@example.test", "code": "test-secret", "password": self.password,
+        })
+        page = await self.admin.get("/office/access")
+        csrf = re.search(r'name="csrf" value="([^"]+)"', page.text)[1]
+        email = "leader@example.test"
+
+        async def issue(action):
+            response = await self.admin.post("/office/access", data={
+                "action": action, "email": email, "role": "leader", "csrf": csrf,
+            })
+            return re.search(r"<code>([^<]+)</code>", response.text)[1]
+
+        login = {"email": email, "code": await issue("invite"), "password": self.password}
+        self.assertEqual((await self.member.post("/office/activate", data=login)).status_code, 303)
+        reset = {"email": email, "code": await issue("reissue"), "password": "new test passphrase"}
+        self.assertEqual((await self.member.get("/office")).status_code, 200)
+        other = self.client()
+        newest = await issue("reissue")
+        self.assertEqual((await other.post("/office/activate", data=reset)).status_code, 400)
+        reset["code"] = newest
+        self.assertEqual((await other.post("/office/activate", data=reset)).status_code, 303)
+        self.assertEqual((await other.get("/office/access")).status_code, 403)
+        self.assertEqual((await self.member.get("/office")).status_code, 303)
+        self.assertEqual((await self.member.post("/office/login", data=login)).status_code, 401)
+        self.assertEqual((await self.member.post("/office/activate", data=reset)).status_code, 400)
+        self.assertEqual((await self.member.post("/office/login", data=reset)).status_code, 303)
 
     async def test_chicago_portal(self):
         for path in ("/office", "/office/vendors", "/office/access"):

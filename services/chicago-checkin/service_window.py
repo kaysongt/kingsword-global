@@ -2,7 +2,7 @@
 import asyncio
 import os
 import logging
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Request
 import breeze_attendance as breeze
@@ -11,6 +11,7 @@ from pilot import invalid, transaction
 from sundays import upcoming
 
 router=APIRouter(prefix="/office")
+log = logging.getLogger("uvicorn.error")
 
 
 def initialize(db):
@@ -19,6 +20,49 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS ministry_delivery(day TEXT,pid TEXT,instance TEXT,state TEXT NOT NULL,
         PRIMARY KEY(day,pid));
     """)
+
+
+async def check_calendar(app):
+    """Keep a dated, read-only calendar check for the office overview."""
+    if not os.getenv("BREEZE_API_KEY"):
+        return
+    sunday = upcoming()
+    previous = (sunday - timedelta(days=7)).isoformat()
+    day = sunday.isoformat()
+    try:
+        events = await breeze.dated_events(previous, day)
+    except ValueError:
+        count = None
+        log.warning("Chicago Breeze calendar check failed for %s through %s.", previous, day)
+    else:
+        count = len(events.get(day, {}))
+        log.info("Chicago Breeze calendar read succeeded. %s: %d events, %s: %d events.",
+                 previous, len(events.get(previous, {})), day, count)
+    app.state.calendar_check = (day, count, datetime.now(LOCAL))
+
+
+def overview(request):
+    db = request.app.state.db
+    day = upcoming().isoformat()
+    check = request.app.state.calendar_check
+    roster = db.execute("SELECT COUNT(DISTINCT pid) FROM pilot_roster").fetchone()[0]
+    window = db.execute("""SELECT e.name,w.opens,w.closes FROM ministry_windows w
+        JOIN pilot_events e ON e.day=w.day WHERE w.day=?""", (day,)).fetchone()
+    return {
+        "day": day, "window": window, "roster": roster,
+        "configured": bool(os.getenv("BREEZE_API_KEY")),
+        "check": check if check and check[0] == day else None,
+    }
+
+
+@router.post("/calendar-check")
+async def refresh_calendar(request: Request):
+    user = require_office(request)
+    if not user:
+        return redirect("/login")
+    await fields(request, user)
+    await check_calendar(request.app)
+    return redirect("")
 
 
 @router.get("/service-window")

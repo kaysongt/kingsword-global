@@ -51,12 +51,23 @@ async def api(path, **params):
             raise ValueError("Breeze could not confirm the request. Review the dated service in Breeze before trying again.") from None
 
 
+async def dated_events(start, end):
+    records = await api("events", start=start, end=end)
+    if not isinstance(records, list) or len(records) >= 500:
+        raise ValueError("Breeze could not return a complete event list. Check the service in Breeze.")
+    days = {}
+    for record in records:
+        if not isinstance(record, dict) or not str(record.get("id", "")).isdigit():
+            raise ValueError("Breeze returned an incomplete event. Review the calendar in Breeze.")
+        day = str(record.get("start_datetime", ""))[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise ValueError("Breeze returned an event without a date.")
+        days.setdefault(day, {})[str(record["id"])] = str(record.get("name") or "Untitled event")
+    return days
+
+
 async def events_on(day):
-    records = await api("events", start=day,end=day)
-    if not isinstance(records,list):
-        raise ValueError("Breeze could not list events for this Sunday.")
-    return {str(r["id"]):str(r.get("name") or "Untitled event") for r in records if isinstance(r,dict)
-            and str(r.get("start_datetime",""))[:10]==day and re.fullmatch(r"[0-9]+",str(r.get("id","")))}
+    return (await dated_events(day, day)).get(day, {})
 
 
 async def present_ids(instance):

@@ -1,12 +1,60 @@
 {% extends "base.html" %}
-{% block title %}Staff workspace{% if finance %}<section><a href="/office/finance">Open finance and fund mapping</a></section>{% endif %}{% endblock %}
+{% block title %}Staff workspace{% endblock %}
 {% block main %}
 <header class="pagehead">
 <p class="eyebrow">KingsWord Chicago</p>
 <h1>Staff workspace</h1>
 <p>Review Sunday’s check-ins and decide who needs a call this week.</p>
 </header>
-{% if user.role=='office' %}<section class="grid"><article><h2>Follow-up inbox</h2><p>Assign welcome cards, ministry requests and check-in exceptions.</p><a href="/office/inbox">Open inbox</a></article><article><h2>This Sunday</h2><a href="/office/sundays">Prepare service and rosters</a><a href="/office/briefing">Read Monday’s briefing</a></article><article><h2>Member pathways</h2><a href="/office/pathway">Review registration and completion</a><a href="/office/ministry">Manage forms and public events</a></article></section>{% endif %}
+{% if sunday %}
+<section>
+  <h2>Sunday check-in · {{ sunday.day }}</h2>
+  <div class="grid">
+    <article>
+      <h3>Breeze calendar</h3>
+      {% if not sunday.configured %}
+        <p>Ask the office administrator to connect Breeze.</p>
+      {% else %}
+        {% if not sunday.check %}
+          <p>Check the calendar for this Sunday.</p>
+        {% elif sunday.check[1] is none %}
+          <p class="alert">The event list was unavailable. Check the service in Breeze.</p>
+        {% elif sunday.check[1] == 0 %}
+          <p>Connected. No events found for this Sunday.</p>
+        {% else %}
+          <p>Connected. {{ sunday.check[1] }} Sunday event{{ '' if sunday.check[1] == 1 else 's' }} found.</p>
+        {% endif %}
+        {% if sunday.check %}<small>Checked {{ sunday.check[2].strftime('%b %d, %I:%M %p %Z') }}</small>{% endif %}
+        <form method="post" action="/office/calendar-check">
+          <input type="hidden" name="csrf" value="{{ user.csrf }}">
+          <button class="row-action">Check calendar</button>
+        </form>
+      {% endif %}
+    </article>
+    <article>
+      <h3>Group rosters</h3>
+      <p>{{ sunday.roster }} people on Chicago rosters.</p>
+      <a href="/office/pathway">Import a Breeze group</a>
+      <a href="/office/sundays">Prepare service and rosters</a>
+    </article>
+    <article>
+      <h3>Event attendance</h3>
+      {% if sunday.window %}
+        <p>{{ sunday.window[0] }} · {{ sunday.window[1] }} to {{ sunday.window[2] }} Chicago time</p>
+      {% else %}
+        <p>Choose the dated service and check-in hours to enable automatic attendance for matched profiles.</p>
+      {% endif %}
+      <a href="/office/service-window?day={{ sunday.day }}">Review the service window</a>
+      <a href="{{ site }}/locations/chicago/check-in/print/">Print the check-in QR code</a>
+    </article>
+  </div>
+</section>
+<section class="grid">
+  <article><h2>Follow-up inbox</h2><p>Assign welcome cards, ministry requests and check-in exceptions.</p><a href="/office/inbox">Open inbox</a></article>
+  <article><h2>Pastoral care</h2><a href="/office/briefing">Read Monday’s briefing</a><a href="/office/review">Compare attendance over time</a></article>
+  <article><h2>Member pathways</h2><a href="/office/pathway">Review registration and completion</a><a href="/office/ministry">Manage forms and public events</a></article>
+</section>
+{% endif %}
 <section class="feature"><div><p class="eyebrow">Sunday pilot</p><h2>Your group this Sunday</h2><p>Open a roster to see who checked in, record someone you saw, and review Connect and training together.</p></div><a class="primary" href="/office/groups">Open my groups</a></section>
 <section class="band">
 <div>

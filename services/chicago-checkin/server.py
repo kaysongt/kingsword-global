@@ -72,8 +72,13 @@ async def lifespan(app):
     app.state.driver = driver
     app.state.browser = None
     app.state.launch_lock = asyncio.Lock()
+    app.state.calendar_check = None
+    calendar = asyncio.create_task(service_window.check_calendar(app))
     worker = asyncio.create_task(service_window.worker(db))
     yield
+    calendar.cancel()
+    with suppress(asyncio.CancelledError):
+        await calendar
     worker.cancel()
     with suppress(asyncio.CancelledError):
         await worker
