@@ -21,6 +21,7 @@ import sundays
 import service_window
 import pilot
 import breeze_attendance
+import breeze_import
 from office import initialize_office, router as office_router
 
 from fastapi import FastAPI, HTTPException, Request
@@ -67,6 +68,7 @@ async def lifespan(app):
     sundays.initialize(db)
     pathway.initialize(db)
     service_window.initialize(db)
+    breeze_import.initialize(db)
     app.state.db = db
     driver = await async_playwright().start()
     app.state.driver = driver
@@ -74,8 +76,12 @@ async def lifespan(app):
     app.state.launch_lock = asyncio.Lock()
     app.state.calendar_check = None
     calendar = asyncio.create_task(service_window.check_calendar(app))
+    app.state.import_task = asyncio.create_task(breeze_import.startup(app))
     worker = asyncio.create_task(service_window.worker(db))
     yield
+    app.state.import_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await app.state.import_task
     calendar.cancel()
     with suppress(asyncio.CancelledError):
         await calendar
@@ -89,6 +95,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ministry.router)
+app.include_router(breeze_import.router)
 app.include_router(office_tools.router)
 app.include_router(sundays.router)
 app.include_router(pathway.router)

@@ -1,0 +1,93 @@
+from datetime import datetime, timedelta
+import json
+import os
+import re
+import unittest
+from unittest.mock import patch
+import breeze_import as sync
+import test_office
+from server import app
+
+
+class ImportTests(unittest.IsolatedAsyncioTestCase):
+    client = test_office.ChicagoOfficeTests.client
+
+    async def asyncSetUp(self):
+        await test_office.ChicagoOfficeTests.asyncSetUp(self)
+        self.db = app.state.db
+        self.assertEqual((await self.admin.post("/office/activate", data={
+            "email": "office@example.test", "code": "test-secret", "password": self.password})).status_code,303)
+        csrf = re.search('name="csrf" value="([^"]+)"',(await self.admin.get("/office/access")).text)[1]
+        self.action = {"csrf":csrf,"scope":"pilot"}
+        self.profiles = [
+            dict(id="11", first_name="Office",last_name="Person",details={"71":[{"address":"OFFICE@example.test"}]}),
+            dict(id="12", first_name="Group",last_name="Guest",email="other@example.test"),
+            dict(id="13", first_name="Former",last_name="Contact",archived=True)]
+        day = datetime.now(sync.LOCAL).date()
+        self.date = str(day-timedelta(days=(day.weekday()+1)%7))
+        async def response(resource, **kwargs):
+            if resource == 'people':
+                return self.profiles
+            if resource == 'forms/list_form_entries':
+                self.assertEqual(kwargs['details'],0)
+                return [dict(form_id=kwargs['form_id'],person_id='11',created_on=d) for d in
+                        ('2025-06-06 04:05:06','2025-01-01 04:05:06')] + [dict(form_id=kwargs['form_id'],person_id=None)]
+            if resource == 'events':
+                return [{"name":"SG-Sunday", "start_datetime":self.date+" 10:00:00","id":"91"}]
+            if resource == 'events/attendance/list':
+                return [dict(person_id=pid,instance_id="91") for pid in ("11","11","12")]
+            self.fail("Unexpected Breeze request")
+        self.api = self.enterContext(patch("breeze_attendance.api", side_effect=response))
+        self.enterContext(patch.dict(os.environ, BREEZE_API_KEY="test"))
+
+    async def test_pilot_private_and_repeatable(self):
+        with self.assertLogs("uvicorn.error",level="INFO") as log:
+            await sync.run(app,"sample1","pilot")
+        self.assertNotIn("office@example.test",str(log.output))
+        self.assertNotIn("Group Guest",str(log.output))
+        self.assertEqual(self.db.execute("SELECT pid,visit,signup FROM breeze_directory").fetchall(),
+                         [("11","2025-01-01","2025-01-01")])
+        self.assertEqual(self.db.execute("SELECT pid FROM pilot_roster").fetchall(),[("11",)])
+        self.assertEqual(self.db.execute("SELECT pid,connect,training FROM pilot_people").fetchall(),[("11","","")])
+        self.assertIsNone(self.db.execute("SELECT * FROM pilot_marks").fetchone())
+        self.assertEqual(self.db.execute("SELECT * FROM breeze_history").fetchall(),[("91",self.date,"11")])
+        self.assertEqual(self.api.await_count,5)
+        await sync.run(app,"sample1","pilot")
+        self.assertEqual(self.api.await_count,5)
+        self.db.execute("UPDATE pilot_people SET connect='yes'")
+        await sync.run(app,"sample2","pilot")
+        self.assertEqual(self.db.execute("SELECT connect FROM pilot_people").fetchall(),[("yes",)])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM breeze_history").fetchone(),(1,))
+        result = await self.admin.get("/office/breeze")
+        self.assertEqual(result.status_code,200)
+        self.assertIn("Office Person",result.text)
+        self.assertNotIn("Group Guest",result.text)
+        self.assertEqual((await self.member.get("/office/breeze")).status_code,303)
+        self.assertEqual((await self.member.post("/office/breeze",data=self.action)).status_code,303)
+        self.assertEqual((await self.admin.post("/office/breeze",data={"scope":"full"})).status_code,403)
+        self.db.execute("UPDATE office_members SET role='leader'")
+        self.assertEqual((await self.admin.get("/office/breeze")).status_code,403)
+        self.assertEqual((await self.admin.post("/office/breeze",data=self.action)).status_code,403)
+
+    async def test_directory_separate_and_invalid_response_preserves_data(self):
+        self.assertEqual((await self.admin.post("/office/breeze",data={**self.action,"scope":"full"})).status_code,303)
+        await app.state.import_task
+        self.assertEqual(self.db.execute("SELECT count(*) FROM breeze_directory").fetchone(),(2,))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM pilot_roster").fetchone(),(1,))
+        self.assertNotIn("Group Guest",(await self.admin.get("/office/breeze?q=office")).text)
+        self.assertIn("Group Guest",(await self.admin.get("/office/breeze?q=Guest")).text)
+        self.profiles.append(self.profiles[0])
+        with self.assertLogs("uvicorn.error",level="WARNING"):
+            await sync.run(app,"failed1","full")
+        self.assertEqual(self.db.execute("SELECT state FROM breeze_imports WHERE job='failed1'").fetchone(),("Failed",))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM breeze_directory").fetchone(),(2,))
+
+    async def test_nonunique_emails_and_unlinked_entries(self):
+        self.profiles[1]["email"] = "office@example.test"
+        await sync.run(app,"sample3","pilot")
+        self.assertIsNone(self.db.execute("SELECT * FROM pilot_roster").fetchone())
+        self.assertIsNone(self.db.execute("SELECT * FROM breeze_directory").fetchone())
+        report = json.loads(self.db.execute("SELECT report FROM breeze_imports").fetchone()[0])
+        self.assertEqual(report["visit"],dict(total=3,unlinked=1,linked=0))
+        self.assertEqual(report["matches"],0)
+        self.assertTrue(report["issues"])

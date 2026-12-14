@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Breeze directory{% endblock %}
+{% block main %}
+<header class="pagehead">
+<p class="eyebrow">Chicago church office</p>
+<h1>Breeze directory</h1>
+<p>Look up a person’s first welcome card, Connect registration and recorded Sunday visits. Only office admins can see this directory.</p>
+</header>
+{% if recent %}
+<section class="band"><div><h2>{{ scopes[recent[0]] }}</h2><p role="status">{{ recent[1] }}{% if recent[2] %} · {{ recent[2] }} UTC{% else %} · Reload this page in a minute for the result.{% endif %}</p></div>
+<div class="metrics"><div><b>{{ total }}</b><span>In directory</span></div>
+{% if report.available is defined %}<div><b>{{ report.available }}</b><span>In Breeze</span></div><div><b>{{ report.pilot }}</b><span>Pilot matches</span></div>{% endif %}</div>
+</section>
+{% for issue in report.issues %}<p class="notice">{{ issue }}</p>{% endfor %}
+{% if report.visit or report.connect or report.services is defined %}
+<section class="grid">
+{% for key,label in [('visit','Welcome cards'),('connect','Connect registrations')] %}
+{% if report.get(key) %}{% set data=report[key] %}
+<article><h3>{{ label }}</h3><p>{{ data.linked }} imported profiles linked</p><small>{{ data.total }} entries in Breeze · {{ data.unlinked }} without a profile link</small></article>
+{% endif %}{% endfor %}
+{% if report.services is defined %}<article><h3>Last 12 Sundays</h3><p>{{ report.marks }} attendance records across {{ report.services }} services reviewed through {{ report.end }}.</p><small>{{ report.skipped }} dates need a service selection.</small></article>{% endif %}
+</section>{% endif %}
+{% endif %}
+<section>
+<form class="pilot-form" action="/office/breeze" method="get">
+<label>Find a profile<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name or Breeze ID"></label>
+<button class="primary">Search</button>{% if q %}<a href="/office/breeze">Show everyone</a>{% endif %}
+</form>
+{% if rows %}<p>Showing {{ rows|length }} of {{ total }}. A blank date means no linked entry was found. Registration alone does not confirm Connect attendance.</p>
+<div class="tablebox"><table><thead><tr><th>Name</th><th>First welcome card</th><th>Connect signup</th><th>Recorded Sundays</th><th>Last recorded visit</th></tr></thead><tbody>
+{% for pid,first,last,visit,signup,n,last_seen,on_roster in rows %}
+<tr><th scope="row">{{ first }} {{ last }}<small class="prior">Breeze ID {{ pid }}{% if on_roster %} · On roster{% endif %}</small></th>
+<td>{{ visit or '—' }}</td><td>{{ signup or '—' }}</td><td>{{ n or '—' }}</td><td>{{ last_seen or '—' }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p>{{ 'No profile matches this search.' if q else 'No profiles imported yet.' }}</p>{% endif %}
+</section>
+<section class="grid two">
+<article><h2>Refresh from Breeze</h2>
+<p>The pilot checks the two office email addresses. The directory is private to the office. It does not enroll everyone in a group or grant anyone staff access.</p>
+<form class="stack" action="/office/breeze" method="post">
+<input type="hidden" name="csrf" value="{{ user.csrf }}">
+<label>What to read<select name="scope">{% for value,title in scopes.items() %}<option value="{{ value }}" {% if recent and recent[0]==value %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+<button class="primary">Import selected records</button></form>
+<small>Activity includes linked form dates and verified records from the last 12 Sundays. No changes are sent to Breeze.</small></article>
+<article><h2>Attendance and follow-up</h2><p>Manage group assignments separately. A missing attendance record leaves a person’s attendance unknown.</p><a href="/office/groups">Open group rosters</a><a href="/office/pathway">Review membership pathway</a><a href="{{ breeze }}/people">View profiles in Breeze</a></article>
+</section>
+{% endblock %}

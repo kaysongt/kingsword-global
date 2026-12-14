@@ -18,7 +18,7 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.env = patch.dict(os.environ, {
-            "BREEZE_API_KEY": "", "OFFICE_SECOND_EMAIL": "", "OFFICE_INVITE_RENEWALS": "{}",
+            "CHICAGO_BREEZE_IMPORT": "", "BREEZE_API_KEY": "", "OFFICE_SECOND_EMAIL": "", "OFFICE_INVITE_RENEWALS": "{}",
             "OFFICE_VENDOR_REFERENCE_READERS": "office@example.test",
             "CHECKIN_DATA": self.temp.name, "OFFICE_INITIAL_EMAIL": "office@example.test",
             "OFFICE_INITIAL_DIGEST": digest("test-secret"), "OFFICE_INITIAL_EXPIRY": str(int(time.time()) + 1200),
