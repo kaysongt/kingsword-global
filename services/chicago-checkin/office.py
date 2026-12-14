@@ -68,7 +68,12 @@ def initialize_office(db):
             if isinstance(renewal, dict):
                 provisioned.add(email)
                 slot = list(renewals).index(email) + 1
-                if renew_pending(db, email, renewal, now):
+                if renewal.get("password_reset") is True:
+                    if prefix == "OFFICE_INITIAL" and issue_initial_reset(db, email, renewal, now):
+                        log.info("Chicago office reset %d ready for delivery.", slot)
+                    else:
+                        log.warning("Chicago office reset %d skipped.", slot)
+                elif renew_pending(db, email, renewal, now):
                     log.info("Chicago office invitation %d ready for delivery.", slot)
                 else:
                     state = db.execute("""SELECT CASE WHEN disabled OR role!='office' THEN 'ineligible'
@@ -81,6 +86,28 @@ def initialize_office(db):
         for slot, email in enumerate(renewals, 1):
             if email not in provisioned:
                 log.warning("Chicago office invitation %d skipped: check launch configuration.", slot)
+
+
+def issue_initial_reset(db, email, renewal, now):
+    """Provision one normal reset for the original administrator when locked out."""
+    token_hash = renewal.get("digest")
+    expires = renewal.get("expires")
+    if not isinstance(token_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", token_hash):
+        return False
+    if not isinstance(expires, int) or not now < expires <= now + 3600:
+        return False
+    from pilot import transaction
+    # Record each issuance exactly once. Neither a restart nor rolling back a
+    # deployment may restore a consumed or superseded password reset.
+    marker = "office_reset_" + digest(token_hash)
+    with transaction(db):
+        if db.execute("INSERT OR IGNORE INTO settings VALUES(?,?)", (marker, expires)).rowcount:
+            db.execute("""UPDATE office_members SET invitation=?,expires=?
+                WHERE email=? AND role='office' AND disabled=0 AND verifier IS NOT NULL
+                AND (invitation IS NULL OR expires<=?)""", (token_hash, expires, email, now))
+        return db.execute("""SELECT 1 FROM office_members WHERE email=? AND role='office'
+            AND disabled=0 AND verifier IS NOT NULL AND invitation=? AND expires=?""",
+            (email, token_hash, expires)).fetchone()
 
 
 def renew_pending(db, email, renewal, now):

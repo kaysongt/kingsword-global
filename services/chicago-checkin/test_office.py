@@ -99,6 +99,41 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.admin.post("/office/activate", data=details)).status_code, 303)
         self.assertIsNone(renew("fourth", 3900, True))
 
+    async def test_initial_admin_reset_survives_restart_but_cannot_be_replayed(self):
+        db = app.state.db
+        now = int(time.time())
+        email = "office@example.test"
+        def reset(code, lifetime=3500):
+            os.environ["OFFICE_INVITE_RENEWALS"] = json.dumps({
+                email: {"digest": digest(code), "expires": now + lifetime, "password_reset": True},
+            })
+            with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                initialize_office(db)
+            self.assertNotIn(email, str(logs.output))
+            self.assertNotIn(digest(code), str(logs.output))
+            return db.execute("SELECT invitation FROM office_members WHERE email=?", (email,)).fetchone()[0]
+
+        self.assertEqual(reset("unactivated"), digest("test-secret"))
+        account = {"email": email, "code": "test-secret", "password": self.password}
+        self.assertEqual((await self.admin.post("/office/activate", data=account)).status_code, 303)
+        self.assertIsNone(reset("unactivated"))
+        self.assertIsNone(reset("too-long", 7200))
+        self.assertIsNone(reset("expired", -10))
+        self.assertEqual(reset("reset-secret"), digest("reset-secret"))
+        self.assertEqual(reset("reset-secret"), digest("reset-secret"))
+        self.assertEqual(reset("conflicting-code"), digest("reset-secret"))
+        self.assertEqual((await self.admin.get("/office")).status_code, 200)
+        self.assertEqual((await self.member.post("/office/login", data=account)).status_code, 303)
+        account.update(code="reset-secret", password="replacement test passphrase")
+        self.assertEqual((await self.member.post("/office/activate", data=account)).status_code, 303)
+        self.assertEqual((await self.admin.get("/office")).status_code, 303)
+        self.assertIsNone(reset("reset-secret"))
+        self.assertIsNone(reset("conflicting-code"))
+        self.assertEqual((await self.admin.post("/office/activate", data=account)).status_code, 400)
+        self.assertEqual((await self.member.get("/office/access")).status_code, 200)
+        db.execute("UPDATE office_members SET disabled=1")
+        self.assertIsNone(reset("revoked"))
+
     async def test_staff_reset_keeps_permissions_and_ends_old_sessions_on_use(self):
         await self.admin.post("/office/activate", data={
             "email": "office@example.test", "code": "test-secret", "password": self.password,
