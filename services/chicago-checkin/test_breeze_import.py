@@ -91,3 +91,17 @@ class ImportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["visit"],dict(total=3,unlinked=1,linked=0))
         self.assertEqual(report["matches"],0)
         self.assertTrue(report["issues"])
+
+    async def test_verified_pilot_id_and_name_do_not_change_signin_or_invent_email(self):
+        import hashlib
+        self.profiles[0].pop("details")
+        expected = hashlib.sha256("\0".join(("office@example.test","11","office","person")).encode()).hexdigest()
+        with patch.dict(os.environ,CHICAGO_PILOT_PROFILE_HASH=expected):
+            await sync.run(app,"named1","directory")
+            self.assertEqual(self.db.execute("SELECT pid,identity FROM pilot_people").fetchall(),[("11",None)])
+            self.assertEqual(self.db.execute("SELECT pid FROM pilot_roster").fetchall(),[("11",)])
+            self.assertEqual(self.db.execute("SELECT count(*) FROM office_members").fetchone(),(1,))
+            self.assertEqual(self.db.execute("SELECT count(*) FROM breeze_directory").fetchone(),(2,))
+            self.assertIsNone(self.db.execute("SELECT match_key FROM breeze_directory WHERE pid='12'").fetchone()[0])
+            self.assertEqual(self.db.execute("SELECT pid FROM breeze_history").fetchall(),[("11",)])
+            self.assertEqual(sync.select_people({"11": ("Someone","Else",set())},{"office@example.test"},b"x","pilot")[1],set())

@@ -2,6 +2,7 @@
 import asyncio
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+import hashlib
 import json
 import logging
 import os
@@ -98,30 +99,47 @@ def select_people(rows, targets, key, scope):
             first, last, emails = rows[pid]
             if first and last and len(emails & targets) == 1:
                 pilot[pid] = address
+    # A verified export can disambiguate the initial administrator if the sign-in
+    # address differs from the Breeze address. Never attach a new email to Breeze.
+    initial = os.getenv("OFFICE_INITIAL_EMAIL", "").strip().casefold()
+    expected = os.getenv("CHICAGO_PILOT_PROFILE_HASH", "")
+    if initial in targets and expected and not by_email.get(initial):
+        for pid, (first, last, emails) in rows.items():
+            candidate = "\0".join((initial,pid,first.casefold(),last.casefold()))
+            if first and last and not (emails & targets) and hashlib.sha256(candidate.encode()).hexdigest() == expected:
+                pilot[pid] = None
     selected = {}
     for pid, (first, last, emails) in rows.items():
         if scope == "pilot" and pid not in pilot:
             continue
         email = pilot.get(pid) or (next(iter(emails)) if len(emails) == 1 else None)
         match = identity(key, first, last, email) if email and first and last else None
+        if scope == "directory" and pid not in pilot:
+            match = None
         selected[pid] = (first, last, match)
     return selected, set(pilot)
 
 
 async def entry_dates(form, chosen):
     entries = await breeze.api("forms/list_form_entries", form_id=form, details=0)
+    if isinstance(entries, dict) and entries and all(identifier(k) for k in entries):
+        entries = list(entries.values())
     if not isinstance(entries, list):
         raise ValueError("form list")
-    dates, unlinked = {}, 0
+    dates, unlinked, orphan = {}, 0, 0
     for item in entries:
         if not isinstance(item, dict) or str(item.get("form_id")) != form:
-            raise ValueError("form source")
+            orphan += 1
+            continue
         pid = identifier(item.get("person_id"))
         if not pid:
             unlinked += 1
         elif pid in chosen:
             day = date.fromisoformat(str(item.get("created_on"))[:10]).isoformat()
             dates[pid] = min(dates.get(pid, day), day)
+    if orphan:
+        log.warning("Chicago Breeze import form %s unmatched source rows=%d total=%d",form,orphan,len(entries))
+        raise ValueError("form source")
     return dates, len(entries), unlinked
 
 
@@ -130,6 +148,7 @@ async def attendance(chosen, end):
     calendar = await breeze.dated_events(start.isoformat(), end.isoformat())
     results = {}
     skipped = 0
+    recorded = 0
     for day, events in sorted(calendar.items()):
         d = date.fromisoformat(day)
         if d.weekday() != 6 or not start <= d <= end:
@@ -149,10 +168,11 @@ async def attendance(chosen, end):
             if not isinstance(record, dict) or str(record.get("instance_id")) != instance:
                 raise ValueError("attendance source")
             pid = identifier(record.get("person_id"))
-            if pid in chosen:
+            if pid:
                 ids.add(pid)
-        results[instance] = (day, ids)
-    return results, skipped
+        recorded += len(ids)
+        results[instance] = (day, ids.intersection(chosen))
+    return results, skipped, recorded
 
 
 def launch_addresses(db):
@@ -180,7 +200,7 @@ def save_snapshot(db, job, chosen, pilot, dates, history, report, scope):
                     ON CONFLICT(pid) DO UPDATE SET identity=COALESCE(identity,excluded.identity)
                     WHERE first=excluded.first AND last=excluded.last""", (pid, first, last, match))
                 db.execute("""INSERT OR IGNORE INTO pilot_roster SELECT ?,pid FROM pilot_people
-                    WHERE pid=? AND first=? AND last=? AND identity=?""", (group[0],pid,first,last,match))
+                    WHERE pid=? AND first=? AND last=? AND identity IS ?""", (group[0],pid,first,last,match))
             for kind, mapped in dates.items():
                 if pid in mapped:
                     db.execute("""INSERT INTO ministry_pathway SELECT ?,pid,? FROM pilot_people
@@ -219,30 +239,33 @@ async def run(app, job, scope):
         report = dict(available=len(rows), with_email=sum(bool(v[2]) for v in rows.values()),
                       selected=len(chosen), matches=len(pilot), targets=len(targets), issues=[])
         del rows
-        if len(pilot) != len(targets) and scope != "directory":
-            report["issues"].append("Some office emails did not match a single complete Breeze profile.")
+        if len(pilot) != len(targets):
+            report["issues"].append("Some pilot profiles could not be matched. Verify their Breeze IDs before adding them to the roster.")
         dates, history = {}, {}
-        if scope != "directory":
-            for kind, (_, form) in SOURCES.items():
-                stage = kind
-                try:
-                    mapped, total, unlinked = await entry_dates(form, chosen)
-                    dates[kind] = mapped
-                    report[kind] = dict(total=total, unlinked=unlinked, linked=len(mapped))
-                except ValueError:
-                    report["issues"].append("Could not verify the " + SOURCES[kind][0] + " form.")
-            if chosen:
-                stage = "attendance"
-                today = datetime.now(LOCAL).date()
-                end = today - timedelta(days=(today.weekday()+1)%7)
-                try:
-                    history, skipped = await attendance(chosen, end)
-                    report["services"] = len(history)
-                    report["marks"] = sum(len(ids) for _,ids in history.values())
-                    report["skipped"] = skipped
-                    report["end"] = end.isoformat()
-                except ValueError:
-                    report["issues"].append("Could not verify Sunday attendance.")
+        activity_ids = pilot if scope == "directory" else chosen.keys()
+        for kind, (_, form) in SOURCES.items():
+            stage = kind
+            try:
+                mapped, total, unlinked = await entry_dates(form, activity_ids)
+                dates[kind] = mapped
+                report[kind] = dict(total=total, unlinked=unlinked, linked=len(mapped))
+            except ValueError as exc:
+                reason = str(exc) if str(exc) in ("form source","form list") else ("date" if "isoformat" in str(exc) else "read")
+                log.warning("Chicago Breeze source %s unavailable reason=%s",kind,reason)
+                report["issues"].append("Could not verify the " + SOURCES[kind][0] + " form.")
+        if chosen:
+            stage = "attendance"
+            today = datetime.now(LOCAL).date()
+            end = today - timedelta(days=(today.weekday()+1)%7)
+            try:
+                history, skipped, recorded = await attendance(activity_ids, end)
+                report["recorded"] = recorded
+                report["services"] = len(history)
+                report["marks"] = sum(len(ids) for _,ids in history.values())
+                report["skipped"] = skipped
+                report["end"] = end.isoformat()
+            except ValueError:
+                report["issues"].append("Could not verify Sunday attendance.")
         stage = "storage"
         if targets != launch_addresses(db):
             raise ValueError("office accounts changed")
@@ -259,6 +282,8 @@ async def run(app, job, scope):
 async def startup(app):
     config = os.getenv("CHICAGO_BREEZE_IMPORT", "")
     scope, _, key = config.partition(":")
+    app.state.db.execute("""UPDATE breeze_imports SET state='Interrupted',finished=CURRENT_TIMESTAMP
+        WHERE state='Reading'""")
     if re.fullmatch(r"[a-zA-Z0-9_-]{6,48}", key) and scope in SCOPES:
         await run(app, "operator-" + key, scope)
 

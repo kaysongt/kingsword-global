@@ -18,7 +18,7 @@
 {% if report.get(key) %}{% set data=report[key] %}
 <article><h3>{{ label }}</h3><p>{{ data.linked }} imported profiles linked</p><small>{{ data.total }} entries in Breeze · {{ data.unlinked }} without a profile link</small></article>
 {% endif %}{% endfor %}
-{% if report.services is defined %}<article><h3>Last 12 Sundays</h3><p>{{ report.marks }} attendance records across {{ report.services }} services reviewed through {{ report.end }}.</p><small>{{ report.skipped }} dates need a service selection.</small></article>{% endif %}
+{% if report.services is defined %}<article><h3>Last 12 Sundays</h3><p>{{ report.recorded }} Breeze attendance records across {{ report.services }} services reviewed through {{ report.end }}. {{ report.marks }} linked to this import.</p><small>{{ report.skipped }} dates need a service selection.</small></article>{% endif %}
 </section>{% endif %}
 {% endif %}
 <section>
@@ -26,7 +26,7 @@
 <label>Find a profile<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name or Breeze ID"></label>
 <button class="primary">Search</button>{% if q %}<a href="/office/breeze">Show everyone</a>{% endif %}
 </form>
-{% if rows %}<p>Showing {{ rows|length }} of {{ total }}. A blank date means no linked entry was found. Registration alone does not confirm Connect attendance.</p>
+{% if rows %}<p>Showing {{ rows|length }} of {{ total }}. A blank date means no linked entry was imported. Registration alone does not confirm Connect attendance.</p>
 <div class="tablebox"><table><thead><tr><th>Name</th><th>First welcome card</th><th>Connect signup</th><th>Recorded Sundays</th><th>Last recorded visit</th></tr></thead><tbody>
 {% for pid,first,last,visit,signup,n,last_seen,on_roster in rows %}
 <tr><th scope="row">{{ first }} {{ last }}<small class="prior">Breeze ID {{ pid }}{% if on_roster %} · On roster{% endif %}</small></th>
@@ -36,7 +36,7 @@
 </section>
 <section class="grid two">
 <article><h2>Refresh from Breeze</h2>
-<p>The pilot checks the two office email addresses. The directory is private to the office. It does not enroll everyone in a group or grant anyone staff access.</p>
+<p>The pilot checks the two office profiles. The directory adds names and IDs for office use. Choose directory and activity to include linked dates for everyone. It does not enroll everyone in a group or grant anyone staff access.</p>
 <form class="stack" action="/office/breeze" method="post">
 <input type="hidden" name="csrf" value="{{ user.csrf }}">
 <label>What to read<select name="scope">{% for value,title in scopes.items() %}<option value="{{ value }}" {% if recent and recent[0]==value %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
