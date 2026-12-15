@@ -7,7 +7,7 @@ from datetime import date, datetime, time, timedelta
 from fastapi import APIRouter, Request
 import breeze_attendance as breeze
 from office import LOCAL, fields, redirect, render, require_office
-from pilot import invalid, transaction
+from pilot import audit, invalid, transaction
 from sundays import upcoming
 
 router=APIRouter(prefix="/office")
@@ -89,7 +89,15 @@ async def window(request: Request,day:str|None=None):
         except ValueError as exc:
             error=str(exc)
     counts=db.execute("SELECT state,COUNT(*) FROM ministry_delivery WHERE day=? GROUP BY state",(d,)).fetchall()
-    return render("ministry_window.html",user=user,day=d,saved=saved,options=options,error=error,counts=counts)
+    total,ready=db.execute("""WITH roster AS (SELECT pid,identity FROM pilot_people p
+        WHERE EXISTS(SELECT 1 FROM pilot_roster r WHERE r.pid=p.pid))
+        SELECT (SELECT COUNT(*) FROM roster),COUNT(*) FROM
+        (SELECT identity FROM roster WHERE identity IS NOT NULL GROUP BY identity HAVING COUNT(*)=1)""").fetchone()
+    linked=db.execute("SELECT instance FROM pilot_events WHERE day=?",(d,)).fetchone()
+    if linked and not saved:
+        options={k:v for k,v in options.items() if k==linked[0]}
+    return render("ministry_window.html",user=user,day=d,saved=saved,options=options,error=error,
+                  counts=counts,total=total,ready=ready,linked=linked)
 
 
 @router.post("/service-window")
@@ -103,6 +111,13 @@ async def link_window(request: Request):
         if d.weekday()!=6 or d<datetime.now(LOCAL).date():
             raise ValueError("Choose today or a future Sunday.")
         day=d.isoformat()
+        if data.get("action")=="pause":
+            db=request.app.state.db
+            with transaction(db):
+                db.execute("DELETE FROM ministry_windows WHERE day=?",(day,))
+                db.execute("UPDATE ministry_delivery SET state='Needs review' WHERE day=? AND state='Queued'",(day,))
+                audit(db,user,0,day,"paused automatic attendance")
+            return redirect("/service-window?day="+day)
         start=time.fromisoformat(data.get("opens",""))
         end=time.fromisoformat(data.get("closes",""))
         if start>=end or start.tzinfo or end.tzinfo:
@@ -119,6 +134,7 @@ async def link_window(request: Request):
                 raise ValueError("This Sunday is already linked to another Breeze event.")
             db.execute("INSERT INTO ministry_windows VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET opens=excluded.opens,closes=excluded.closes",
                        (day,start.isoformat(timespec="minutes"),end.isoformat(timespec="minutes")))
+            audit(db,user,0,day,"enabled automatic attendance")
     except ValueError as exc:
         return invalid(user,str(exc),"/office/sundays")
     return redirect("/service-window?day="+day)
@@ -145,6 +161,9 @@ async def deliver_one(db):
     def update(state):
         db.execute("UPDATE ministry_delivery SET state=? WHERE day=? AND pid=?",(state,day,pid))
     def eligible():
+        if not db.execute("""SELECT 1 FROM ministry_delivery d JOIN ministry_windows w ON w.day=d.day
+                              WHERE d.day=? AND pid=? AND d.state='Queued'""", (day,pid)).fetchone():
+            return None
         return db.execute("""SELECT m.confirmed FROM pilot_marks m JOIN pilot_people p ON p.pid=m.pid
             JOIN pilot_events e ON e.day=m.day WHERE m.web AND m.pid=? AND m.day=? AND e.instance=?
             AND p.first=? AND p.last=? AND EXISTS(SELECT 1 FROM pilot_roster r WHERE r.pid=m.pid)

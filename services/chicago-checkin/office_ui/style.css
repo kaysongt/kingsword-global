@@ -493,3 +493,24 @@ summary {cursor:pointer}
 .stack + .stack, article + article, article > form { margin-top:1rem; }
 .grid > article { margin-top:0; }
 @media print { .top,.nav,.foot,form,.skip {display:none} .shell{width:100%} article,tr {break-inside:avoid} }
+
+.stat-line {display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.55rem 0}
+.stat-line b {font-variant-numeric:tabular-nums;font-size:1.1rem}
+.board-report .grid {align-items:start}
+.grid > article, .pilot-form > *, .stack > * {min-width:0;overflow-wrap:anywhere}
+.pilot-form select,.pilot-form input, .stack select {max-width:100%}
+.metrics {flex-wrap:wrap}
+.band a {color:inherit}
+@media print {.screen {display:none} .tablebox {overflow:visible} .board-report {font-size:10pt} .board-report .pagehead {padding:0} .board-report h1 {font-size:26pt} .board-report section{margin:12px 0} .board-report th,.board-report td{padding:4px}}
+.reading {white-space:pre-wrap;overflow-wrap:anywhere} .stat-line+small{display:block}
+.nav .shell {gap:0 20px}
+.nav a {padding:10px 0;font-size:.92rem}
+.work-summary {margin-bottom:20px}
+.board-report > form {margin-bottom:24px}
+@media(max-width:760px){
+  .nav .shell {flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:20px}
+  .nav a {flex-shrink:0;padding:14px 0}
+  .work-summary .metrics {gap:16px}
+  .work-summary {padding:18px}
+  .board-report .tablebox {scrollbar-width:thin}
+}

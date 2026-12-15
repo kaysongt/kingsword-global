@@ -136,6 +136,7 @@ export function ChicagoCheckIn({ endpoint }: { endpoint: string }) {
       <button type="button" className="chi-check-primary" onClick={() => setStep("profile")}>Yes, share more <ArrowRight aria-hidden size={18}/></button>
       <button type="button" className="chi-check-secondary" onClick={() => finish()}>No thanks, I’m all set</button></>}
     {step === "complete" && <><p>{shared ? "Thank you for sharing with the welcome team. Enjoy the service!" : "We’re glad you’re worshipping with us today."}</p>
+      <p><a href="../members/">Explore groups, serving and next steps</a></p>
       <button type="button" className="chi-check-secondary" onClick={() => { setStep("arrival"); setShared(false); }}>Check in another person</button></>}
     {(step === "arrival" || step === "profile") && <form method="post" action={step === "profile" ? welcome : sunday} onSubmit={submit} aria-busy={busy}>
       {step === "arrival" ? <>

@@ -117,7 +117,9 @@ def care_review(db,day):
         JOIN pilot_roster active ON active.pid=e.pid AND active.gid=e.gid JOIN pilot_people p ON p.pid=e.pid
         WHERE e.day=? AND NOT EXISTS(SELECT 1 FROM pilot_marks m WHERE m.pid=e.pid AND m.day IN (?,?)
             AND (m.web OR m.observed OR m.confirmed))
-        ORDER BY p.last,p.first""",(previous,current,previous,current)).fetchall()
+        AND NOT EXISTS(SELECT 1 FROM breeze_history h WHERE h.pid=e.pid AND h.day IN (?,?))
+        AND NOT EXISTS(SELECT 1 FROM ministry_delivery d WHERE d.pid=e.pid AND d.day IN (?,?))
+        ORDER BY p.last,p.first""",(previous,current,previous,current,previous,current,previous,current)).fetchall()
 
 
 @router.get("/briefing")
@@ -151,10 +153,10 @@ async def volunteer_roles(request: Request,day: str,instance: str=""):
         return redirect("/login")
     try:
         selected=date.fromisoformat(day)
-        if selected.weekday()!=6:
+        if abs((selected-today()).days)>730:
             raise ValueError()
     except ValueError:
-        return invalid(user,"Choose a Sunday.","/office/sundays")
+        return invalid(user,"Choose a date within two years.","/office/sundays")
     events={}
     roles=[]
     loaded=False
@@ -164,14 +166,14 @@ async def volunteer_roles(request: Request,day: str,instance: str=""):
             events=await breeze.events_on(selected.isoformat())
             if instance:
                 if instance not in events:
-                    raise ValueError("Choose a Breeze event for this Sunday.")
+                    raise ValueError("Choose a Breeze event on this date.")
                 targets=await breeze.api("volunteers/list_roles",instance_id=instance,show_quantity=1)
                 people=await breeze.api("volunteers/list",instance_id=instance)
                 if not isinstance(targets,list) or not isinstance(people,list):
                     raise ValueError("Breeze did not return the volunteer roster.")
                 counts=Counter()
                 for volunteer in people:
-                    if not isinstance(volunteer,dict) or not isinstance(volunteer.get("role_ids") or [],list):
+                    if not isinstance(volunteer,dict) or str(volunteer.get("instance_id",instance))!=instance or not isinstance(volunteer.get("role_ids") or [],list):
                         raise ValueError("Breeze returned an unreadable volunteer assignment.")
                     counts.update(set(map(str,volunteer.get("role_ids") or [])))
                 for row in targets:
@@ -184,7 +186,7 @@ async def volunteer_roles(request: Request,day: str,instance: str=""):
             error=str(exc)
     else:
         error="Direct access is awaiting the Chicago Breeze API key. Open the event in Breeze to view volunteers and availability."
-    return render("ministry_volunteers.html",user=user,day=day,events=events,instance=instance,roles=roles,loaded=loaded,error=error)
+    return render("ministry_volunteers.html",user=user,day=day,events=events,instance=instance,staffing=roles,loaded=loaded,error=error)
 
 
 @router.post("/sundays/children")

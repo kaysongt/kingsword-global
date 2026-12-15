@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Forms and tags{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a> · Office only</p><h1>Forms and tags</h1>
+<p>Search the Chicago account before creating a tag or replacing an intake form. Keep private links in the office.</p></header>
+<form class="pilot-form" method="get"><label>List<select name="kind"><option value="forms">Active forms</option><option value="tags" {% if kind=='tags' %}selected{% endif %}>Tags</option></select></label>
+<label>Name or ID<input type="search" name="q" value="{{ q }}" maxlength="100"></label><button class="primary">Search Breeze</button></form>
+{% if kind=='tags' %}<section><h2>Membership milestones</h2><div class="grid two">
+{% for k,v in milestones.items() %}<article><h3>{{ v }}</h3>
+{% if counts[k]==1 %}<a href="/office/milestones?kind={{ k }}&amp;compare=1">Compare verified people in Breeze</a>
+{% elif counts[k]>1 %}<p>Multiple tags match. Resolve them in Breeze.</p>
+{% else %}<form method="post" action="/office/resources/tag" class="stack"><input type="hidden" name="csrf" value="{{ user.csrf }}"><input type="hidden" name="kind" value="{{ k }}">
+<label class="checkline"><input type="checkbox" name="create" value="yes" required>I checked existing tags and approved this new empty tag.</label><button class="row-action">Create tag in Breeze</button></form>{% endif %}</article>{% endfor %}
+</div><a href="/office/pathway">Import a group by tag ID</a></section>
+{% else %}<p><a href="/office/ministry">Manage approved Chicago form links</a></p>{% endif %}
+<section><h2>{{ rows|length }} {{ kind }}</h2><div class="tablebox"><table><thead><tr><th>Name</th><th>Breeze ID</th><th>Review</th></tr></thead><tbody>
+{% for name,id,url in rows %}<tr><th>{{ name }}</th><td>{{ id }}</td><td>{% if kind=='forms' %}<a href="{{ breeze }}/forms/entries/{{ id }}">Entries</a> {% if url %} · <a href="{{ url }}">Preview form</a>{% endif %}{% else %}<a href="/office/tag-preview?tag={{ id }}">Compare with group</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

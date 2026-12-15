@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Office changes{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a></p>
+<h1>Office changes</h1><p>The last 150 logged actions in the Chicago workspace. Check the separate change log in Breeze for direct edits there.</p></header>
+<div class="tablebox"><table><thead><tr><th>Time (UTC)</th><th>Staff</th><th>Action</th><th>Reference</th></tr></thead><tbody>{% for row in rows %}<tr>{% for item in row %}<td>{{ item }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="4">No actions recorded yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

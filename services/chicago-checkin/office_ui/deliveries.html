@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Attendance deliveries{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a></p><h1>Attendance deliveries</h1>
+<p>Check whether a pending attendance record already exists at the dated Breeze service. A check here only reads the event.</p></header>
+<section class="grid two">{% for day,event,state,first,last,pid in rows %}<article><p class="eyebrow">{{ day }} · {{ state }}</p><h3>{{ first }} {{ last }}</h3><p>{{ event }}</p>
+{% if state=='Needs review' %}<form method="post"><input type="hidden" name="csrf" value="{{ user.csrf }}"><input type="hidden" name="day" value="{{ day }}"><input type="hidden" name="pid" value="{{ pid }}"><button class="row-action">Check Breeze attendance</button></form>{% endif %}</article>
+{% else %}<p>No unresolved automatic deliveries.</p>{% endfor %}</section><a href="/office/inbox">Check unmatched forms in the inbox</a>{% endblock %}

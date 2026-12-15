@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Four-week calendar{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a> · Private calendar</p>
+<h1>Four weeks in Chicago</h1><p>Check the date and staffing needs for each Breeze event. The public calendar only shows events your office publishes.</p></header>
+<form method="get" class="pilot-form"><a href="?start={{ previous }}">Previous four weeks</a>
+<label>Start date<input type="date" name="start" value="{{ start }}" required></label><button class="row-action">Go</button>
+<a href="?start={{ following }}">Next four weeks</a></form>
+{% if error %}<p class="notice">{{ error }}</p>{% else %}
+<section><h2>{{ start }} through {{ end }}</h2><div class="grid two">
+{% for when,title,id,day,sunday in rows %}<article><p class="eyebrow">{{ when|replace('T',' · ') }} Chicago</p><h3>{{ title }}</h3>
+<a href="/office/sundays/volunteers?day={{ day }}&amp;instance={{ id }}">Check volunteer coverage</a>
+{% if sunday %}<a href="/office/sundays?day={{ day }}">Open Sunday plans</a>{% endif %}
+{% if day>=now %}<details><summary>Prepare public listing</summary><form class="stack" action="/office/ministry/event" method="post">
+<input type="hidden" name="csrf" value="{{ user.csrf }}"><label>Public title<input name="title" value="{{ title }}" maxlength="120" required></label>
+<label>Chicago time<input type="datetime-local" name="starts" value="{{ when }}" required></label>
+<label>Public location<input name="place" maxlength="180" required></label>
+<label>Chicago Breeze registration form (optional)<input name="url" type="url"></label>
+<label class="checkline"><input type="checkbox" required>I verified this event and its details are public.</label>
+<button class="row-action">Publish to Chicago calendar</button></form></details>{% endif %}</article>
+{% else %}<p>No events found for these dates.</p>{% endfor %}</div></section>{% endif %}
+<a href="/office/ministry">Manage published events and registration links</a>{% endblock %}

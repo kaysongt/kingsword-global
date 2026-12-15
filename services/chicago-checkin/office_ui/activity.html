@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Breeze tools{% endblock %}
+{% block main %}
+<header class="pagehead">
+  <p class="eyebrow">KingsWord Chicago · Church office</p>
+  <h1>Breeze tools</h1>
+  <p>Start with the people waiting for a response. Then check the records behind this week’s attendance.</p>
+</header>
+<section class="band work-summary">
+  <div><h2>Follow-up</h2><a href="/office/inbox">Open the inbox</a></div>
+  <div class="metrics">
+    <div><b>{{ counts[0] }}</b><span>Open</span></div>
+    <div><b>{{ counts[1] }}</b><a href="/office/inbox?state=overdue">Overdue</a></div>
+    <div><b>{{ counts[2] }}</b><a href="/office/inbox?state=unassigned">Unassigned</a></div>
+  </div>
+</section>
+<section class="grid">
+  <article><p class="eyebrow">People</p><h2>{{ total }} profile{{ "" if total==1 else "s" }}</h2>
+  <a href="/office/discover">Find next steps and assign groups</a><a href="/office/discover?segment=duplicate">Check possible duplicates</a>
+  <a href="/office/pathway">Review Connect and training</a><a href="/office/milestones">Compare milestone tags</a></article>
+  <article><p class="eyebrow">Worship</p><h2>Events and teams</h2>
+  <a href="/office/planner">View Breeze events and staffing gaps</a><a href="/office/sundays">Plan service and prepare rosters</a>
+  <a href="/office/service-window">Set Sunday check-in hours</a><a href="/office/ministry">Publish an event or form</a></article>
+  <article><p class="eyebrow">Communications</p><h2>{{ drafts }} email draft{{ '' if drafts==1 else 's' }}</h2>
+  <a href="/office/series">Plan a devotional series</a><a href="/office/messages/calendar">Open email calendar</a>
+  <a href="/office/inbox?state=preferences">Review subscription requests</a><a href="/office/resources">Find Breeze forms and tags</a></article>
+</section>
+<section class="feature"><div><p class="eyebrow">Leadership</p><h2>Monthly board report</h2>
+<p>Review service coverage, return visits and Connect outcomes. Download totals without member names.</p></div>
+<a class="primary" href="/office/board">View report</a></section>
+<section class="grid two">
+  <article><h2>Activity refresh</h2>
+  {% if busy %}<p class="notice" role="status">Reading Breeze. <a href="/office/activity">Check progress</a></p>{% endif %}
+  {% if recent and recent[1] %}<p>{{ recent[0] }} · {{ recent[1] }} UTC</p>
+  <p>{{ recent[2] or 0 }} of 2 forms read · {{ recent[3] or 0 }} of 4 Sundays read</p>{% endif %}
+  <p>Last linked Sunday visit · {{ last or "No recorded date" }}</p>
+  <p>After a full import, the office checks linked forms and the last four Sundays once per Chicago day at startup or when the office opens. Refresh again after service. A full directory import adds new profiles.</p>
+  <form method="post" action="/office/activity/refresh"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <button class="row-action" {% if busy %}disabled{% endif %}>Refresh activity now</button></form>
+  <a href="/office/breeze">Review directory imports</a></article>
+  <article><h2>Records to review</h2>
+  {% for key,src in sources.items() %}<a href="{{ breeze }}/forms/entries/{{ src[1] }}">{{ src[0] }} entries in Breeze</a>
+  {% if key in sync %}{% set info=sync[key] %}<p>{{ info[1] }} entries · {{ info[2] }} unlinked · {{ info[3] }} current profiles matched</p>
+  <small>Last read {{ info[0] }} UTC</small>{% else %}<p>Waiting for an activity refresh.</p>{% endif %}{% endfor %}
+  <a href="/office/deliveries">Review {{ issue }} unresolved check-ins</a>
+  <a href="/office/audit">See recent office changes</a></article>
+</section>
+{% endblock %}

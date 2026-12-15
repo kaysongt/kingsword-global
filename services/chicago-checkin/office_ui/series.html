@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Plan an email series{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a> · Communications</p>
+<h1>Plan an email series</h1><p>Prepare up to 31 drafts. Check subscription requests before scheduling the approved messages in Breeze.</p></header>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% if rows %}<section><h2>Review {{ rows|length }} drafts</h2>
+<p>Audience · {{ values.audience }}</p>
+{% for day,k,subject,body,a in rows %}<details><summary>{{ day }} · {{ subject }}</summary><p class="reading">{{ body }}</p></details>{% endfor %}
+<form method="post" class="stack"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+{% for k in ('kind','first','audience','readings') %}<textarea hidden name="{{ k }}">{{ values[k] }}</textarea>{% endfor %}
+<label class="checkline"><input type="checkbox" name="reviewed" value="yes" required>I checked the dates and wording. These will be saved as drafts only.</label>
+<div class="line"><button class="primary" name="action" value="save">Save all drafts</button><a href="#edit">Edit readings</a></div></form></section>{% endif %}
+<section id="edit"><article><form method="post" class="stack"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+<div class="pilot-form"><label>First date<input name="first" type="date" min="{{ start }}" value="{{ values.get('first',start) }}" required></label>
+<label>Series<select name="kind">{% for k,v in kinds.items() %}<option value="{{ k }}" {% if values.get('kind','devotional')==k %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></label>
+<label>Opt-in audience in Breeze<input maxlength="180" name="audience" value="{{ values.get('audience','') }}" required></label></div>
+<label>Paste subject and body from a spreadsheet<textarea name="readings" rows="8" required placeholder="Subject,Body&#10;Day 1,Your first reading or audio link&#10;Day 2,Your next reading or audio link">{{ values.get('readings','') }}</textarea></label>
+<small>Use two columns, one reading per row. Tab-separated text and CSV both work. Dates advance daily, weekly on Sunday or monthly on the same day.</small>
+<button class="row-action">Preview dates and wording</button></form></article></section>
+<a href="/office/messages/calendar">Open the full email calendar</a>{% endblock %}

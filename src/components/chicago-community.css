@@ -87,3 +87,7 @@ a.chi-card:hover { border-color: var(--kw-accent); transform: translateY(-3px); 
 .chi-check form > p { margin: 0; }
 .chi-check .chi-check-error { padding: .7rem; color: #762527; background: #fdefea; border-radius: 6px; }
 @media(max-width:370px) { .chi-check-fields { grid-template-columns: 1fr; } }
+
+.chi-shortcuts {display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;padding-block:0 24px;border-bottom:1px solid var(--kw-line,#d5d7dc);margin-bottom:44px}
+.chi-shortcuts a {display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--kw-accent);font-weight:750;text-decoration:underline;text-underline-offset:5px}
+@media (max-width:650px) {.chi-shortcuts{display:grid;gap:0;margin-bottom:32px}.chi-shortcuts a{justify-content:space-between}}

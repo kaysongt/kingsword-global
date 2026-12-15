@@ -15,6 +15,7 @@ router = APIRouter()
 # These are requests for a staff response. Only the church can activate an audience or a placement.
 REQUESTS = {
     "welcome": ("Meet the welcome team", "Ask someone from the welcome team to contact you.", ()),
+    "growth": ("Take a next step", "What would you like to learn more about? The Chicago team will get in touch about available dates.", ("Believers’ Training", "Water baptism", "Child dedication", "Discipleship and mentoring", "Help me choose")),
     "group": ("Find a small group", "How would you prefer to meet?", ("In person", "Online", "Either")),
     "availability": ("Volunteer availability", "Which Sundays normally work for you? The coordinator will confirm dates with you before scheduling.", ("First Sunday", "Second Sunday", "Third Sunday", "Fourth Sunday", "Fifth Sunday", "Flexible", "Request time off")),
     "serve": ("Join a serving team", "Which area would you like to explore?", ("Welcome and hospitality", "Worship", "Media and production", "Children’s ministry", "Church office", "Help me choose")),
@@ -121,14 +122,26 @@ async def inbox(request: Request, state: str="open"):
     user=require_office(request)
     if not user:
         return redirect("/login")
-    if state not in ("open","complete","mine"):
+    if state not in ("open","complete","mine","overdue","unassigned","preferences"):
         raise HTTPException(422,"Choose an inbox filter.")
     db=request.app.state.db
     rows=db.execute("""SELECT id,kind,name,email,choice,day,due,owner,state FROM ministry_inbox
         WHERE (state='Complete')=? AND (?!='mine' OR owner=?) ORDER BY due,id""",
         (state=="complete",state,user["email"])).fetchall()
     staff=db.execute("SELECT email FROM office_members WHERE role='office' AND disabled=0 ORDER BY email").fetchall()
-    return render("ministry_inbox.html",user=user,rows=rows,staff=staff,states=STATUSES,state=state)
+    from engagement import OUTCOMES
+    day=today().isoformat()
+    if state=="overdue":
+        rows=[row for row in rows if row[6]<day]
+    elif state=="unassigned":
+        rows=[row for row in rows if not row[7]]
+    elif state=="preferences":
+        rows=[row for row in rows if row[1]==REQUESTS["preferences"][0]]
+    steps={}
+    for row,stamp,outcome,actor in db.execute("SELECT request,day,outcome,actor FROM tracking_contacts ORDER BY id"):
+        steps.setdefault(row,[]).append((stamp,outcome,actor))
+    return render("ministry_inbox.html",user=user,rows=rows,staff=staff,states=STATUSES,state=state,
+                  contacts=steps,outcomes=OUTCOMES,day=day)
 
 
 @router.post("/office/inbox/{item_id}")
@@ -149,6 +162,8 @@ async def update_item(request: Request,item_id: int):
     if not db.execute("UPDATE ministry_inbox SET owner=?,state=?,due=?,updated=? WHERE id=?",
                       (owner,state,due,today().isoformat(),item_id)).rowcount:
         raise HTTPException(404)
+    from pilot import audit
+    audit(db,user,0,str(item_id),"inbox status "+state)
     return redirect("/inbox")
 
 

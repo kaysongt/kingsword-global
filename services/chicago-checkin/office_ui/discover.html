@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}People and next steps{% endblock %}
+{% block main %}
+<header class="pagehead"><p class="eyebrow"><a href="/office/activity">Breeze tools</a> · Private directory</p>
+<h1>People and next steps</h1><p>These views use imported records. A matching name needs a second check. Confirm every placement with the person before sharing a roster with leaders.</p></header>
+<form class="pilot-form" method="get">
+<label>View<select name="segment">{% for key,label in segments.items() %}<option value="{{ key }}" {% if key==segment %}selected{% endif %}>{{ label }} ({{ summary[key] }})</option>{% endfor %}</select></label>
+<label>Name or Breeze ID<input name="q" maxlength="100" value="{{ q }}" type="search"></label>
+<button class="primary">Find people</button><a href="/office/discover">Reset</a></form>
+<p>{{ total }} {{ 'result' if total==1 else 'results' }} · Page {{ page }}</p>
+{% if segment=='match' %}<p>Some profiles lack a unique check-in match. Confirm the name and email in Breeze before relying on automated attendance.</p>{% endif %}
+<section class="grid two">
+{% for p in rows %}<article>
+  <p class="eyebrow">Breeze {{ p.pid }}</p><h2>{{ p.name or "Name missing" }}</h2>
+  <p>Welcome · {{ p.visit or "Unrecorded" }}<br>Connect signup · {{ p.signup or "Unrecorded" }}<br>Last recorded Sunday · {{ p.recent or "Unrecorded" }}</p>
+  <p>{{ p.groups|join(' · ') or "No ministry group on file" }}</p>
+  {% if 'conflict' in p.tags %}<p class="alert">Roster details differ from Breeze. Verify identity before placement.</p>{% endif %}
+  {% if task %}<form method="post"><input type="hidden" name="csrf" value="{{ user.csrf }}"><input type="hidden" name="pid" value="{{ p.pid }}"><input type="hidden" name="segment" value="{{ segment }}"><button class="row-action" name="action" value="task">Queue task · {{ task }}</button></form>{% endif %}
+  {% if 'conflict' not in p.tags %}<details><summary>Place in a group</summary>
+  {% if groups %}<form class="stack" method="post">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}"><input type="hidden" name="pid" value="{{ p.pid }}"><input type="hidden" name="segment" value="{{ segment }}">
+  <label>Chicago group<select name="group" required><option value="">Choose a group</option>{% for gid,name in groups %}<option value="{{ gid }}">{{ name }}</option>{% endfor %}</select></label>
+  <label class="checkline"><input name="approved" type="checkbox" value="yes" required>I verified this person and their permission to join this local roster.</label>
+  <button class="row-action" name="action" value="join">Add to Chicago roster</button></form>
+  {% else %}<a href="/office/groups">Create a ministry group first</a>{% endif %}</details>{% endif %}
+</article>{% else %}<p>No matching profiles.</p>{% endfor %}
+</section>
+<nav class="line" aria-label="Directory pages">{% if page>1 %}<a href="?{{ query }}&amp;page={{ page-1 }}">Previous 25</a>{% endif %}{% if total>page*25 %}<a href="?{{ query }}&amp;page={{ page+1 }}">Next 25</a>{% endif %}</nav>
+{% endblock %}

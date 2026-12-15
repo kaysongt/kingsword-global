@@ -84,6 +84,11 @@ export function ChicagoCommunityPage({ context, page }: { context: PublicContext
         <p>On a consistent basis, gratitude shapes my perspective, strengthens my faith, and overflows from my life. (Amen)</p>
       </article>}
       {page === "members" && <>
+        <nav className="chi-shortcuts" aria-label="Chicago quick links">
+          <Link href={localHref(context, "check-in")}>Sunday check-in <ArrowUpRight size={16} aria-hidden /></Link>
+          <a href={ministry + "/events"}>Church calendar <CalendarDays size={16} aria-hidden /></a>
+          <a href={ministry + "/request/welcome"}>Meet the welcome team <HeartHandshake size={16} aria-hidden /></a>
+        </nav>
         <div className="chi-feature"><div><p className="kw-kicker">YOUR FIRST STEP</p><h2>We would love to know you.</h2><p>Visiting Chicago or trying church for the first time? Leave your name and email if you’d like our welcome team to get in touch. You’re welcome to visit for as long as you like.</p><a className="kw-button kw-button-light" href="https://kingswordchicago.breezechms.com/form/fc2427">Fill out the welcome card<ArrowUpRight size={18}/></a></div>
           <aside className="chi-note"><HeartHandshake size={30} aria-hidden="true"/><h3>Your member portal</h3>{portalUrl ? <><p>Open the Chicago member portal to sign in and view the services available to your account.</p><a href={portalUrl} className="kw-button kw-button-light">Open member portal <ArrowUpRight size={18}/></a></> : <><p>Sign in to Breeze to manage the information your church account can access.</p><a className="kw-text-link" href="https://kingswordchicago.breezechms.com/">Member sign-in <ArrowUpRight size={16}/></a><p><a className="kw-text-link" href={ministry + "/request/household"}>Household and directory help</a></p></>}</aside></div>
         <div className="chi-grid chi-spaced">
@@ -92,6 +97,7 @@ export function ChicagoCommunityPage({ context, page }: { context: PublicContext
           <article className="chi-card"><h3>Make a difference</h3><p>Tell the church team where you would like to serve and ask about current opportunities.</p><a href={ministry + "/request/serve"} className="kw-text-link">Ask about serving <ArrowUpRight size={16}/></a></article>
         </div>
         <div className="chi-grid chi-spaced"><article className="chi-card"><h3>Email preferences</h3><p>Choose daily devotionals, monthly confessions or Sunday reminders.</p><a className="kw-text-link" href={ministry + "/request/preferences"}>Manage email preferences <ArrowUpRight size={16}/></a></article><article className="chi-card"><h3>Visiting with children?</h3><p>Meet our children’s team at the staffed desk on Sunday.</p><a className="kw-text-link" href={ministry + "/request/children"}>Plan a family visit <ArrowUpRight size={16}/></a></article><article className="chi-card"><h3>Your Sunday team</h3><p>Let the office know when you’re available to serve.</p><a className="kw-text-link" href={ministry + "/request/availability"}>Share availability <ArrowUpRight size={16}/></a></article></div>
+        <div className="chi-support"><div><h3>Growing in your faith</h3><p>Ask about Believers’ Training, water baptism, child dedication or finding a mentor. Our Chicago team will help you get started.</p></div><a className="kw-button" href={ministry + "/request/growth"}>Explore next steps <ArrowUpRight size={18} aria-hidden /></a></div>
         <div className="chi-support"><div><h3>Need prayer or a conversation?</h3><p>Contact the church team to arrange a conversation. You do not need a member account to reach us.</p></div><a className="kw-button" href={ministry + "/request/care"}>Contact the team <ArrowUpRight size={18}/></a></div>
       </>}
       {page === "groups" && <>

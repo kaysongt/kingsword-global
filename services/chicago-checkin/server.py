@@ -15,6 +15,8 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import ministry
+import engagement
+import planning
 import office_tools
 import pathway
 import sundays
@@ -69,6 +71,7 @@ async def lifespan(app):
     pathway.initialize(db)
     service_window.initialize(db)
     breeze_import.initialize(db)
+    engagement.initialize(db)
     app.state.db = db
     driver = await async_playwright().start()
     app.state.driver = driver
@@ -76,7 +79,7 @@ async def lifespan(app):
     app.state.launch_lock = asyncio.Lock()
     app.state.calendar_check = None
     calendar = asyncio.create_task(service_window.check_calendar(app))
-    app.state.import_task = asyncio.create_task(breeze_import.startup(app))
+    app.state.import_task = asyncio.create_task(engagement.bootstrap(app))
     worker = asyncio.create_task(service_window.worker(db))
     yield
     app.state.import_task.cancel()
@@ -95,6 +98,8 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ministry.router)
+app.include_router(engagement.router)
+app.include_router(planning.router)
 app.include_router(breeze_import.router)
 app.include_router(office_tools.router)
 app.include_router(sundays.router)

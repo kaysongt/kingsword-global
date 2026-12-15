@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Compare a group{% endblock %}
+{% block main %}<header class="pagehead"><p class="eyebrow"><a href="/office/resources?kind=tags">Breeze tags</a> · {{ tag }}</p><h1>{{ title }}</h1><p>Compare one Chicago group to this tag before placing people on a roster. The office pilot is separate.</p></header>
+{% if groups %}<form method="get" class="pilot-form"><input type="hidden" name="tag" value="{{ tag }}"><label>Chicago roster<select name="group" required><option value="">Choose group</option>{% for gid,name in groups.items() %}<option value="{{ gid }}" {% if gid==group %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label><button class="row-action">Compare</button></form>
+{% else %}<a href="/office/groups">Create a ministry group first</a>{% endif %}
+{% if group %}<p>{{ both }} people appear on both lists. Review each difference before changing anything.</p><section class="grid two">
+{% for title,rows in [('In Breeze only',added),('On this local roster only',other)] %}<article><h2>{{ title }} · {{ rows|length }}</h2>
+{% for pid in rows %}<a href="/office/discover?q={{ pid }}">{{ names.get(pid,'Verify in Breeze') }} · {{ pid }}</a>{% endfor %}</article>{% endfor %}</section>
+<a href="/office/groups/{{ group }}">Open local roster</a>{% endif %}{% endblock %}
