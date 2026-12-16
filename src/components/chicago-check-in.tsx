@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type HTMLInputTypeAttribute } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type HTMLInputTypeAttribute } from "react";
 import { ArrowRight, Check, ChevronDown, Mail, MapPin, UserRound } from "lucide-react";
 
 const sunday = "https://kingswordchicago.breezechms.com/form/fc242753";
@@ -40,6 +40,13 @@ const groups: { title: string; fields: Field[] }[] = [
   ] },
 ];
 
+/** True when it is not Sunday in Chicago. Informational only: the service enforces the real rule. */
+export function isOutsideSunday(now = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Chicago" }).format(now) !== "Sunday";
+  } catch { return false; }
+}
+
 function readLocal(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -59,6 +66,8 @@ export function ChicagoCheckIn({ endpoint }: { endpoint: string }) {
   const sending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const initial = useRef(true);
+  // The server snapshot is "open", so static HTML never disagrees with the visitor's day on hydration.
+  const closedToday = useSyncExternalStore(() => () => {}, () => isOutsideSunday(), () => false);
   useEffect(() => {
     if (!initial.current) heading.current?.focus({ preventScroll: true });
     initial.current = false;
@@ -131,6 +140,7 @@ export function ChicagoCheckIn({ endpoint }: { endpoint: string }) {
       {step === "arrival" ? "Sunday service · Chicago" : "Sunday check-in saved"}</div>
     <h2 ref={heading} tabIndex={-1}>{step === "arrival" ? "Sunday check-in" : step === "invite" ? "First time checking in?" :
       step === "profile" ? "Your welcome card" : shared ? "Welcome card saved." : "You’re checked in."}</h2>
+    {step === "arrival" && closedToday && <p className="chi-check-notice" role="note"><strong>Check-in opens on Sunday.</strong> It isn’t Sunday in Chicago right now, so we can’t record a visit today. Planning to join us? <a href="../gatherings/">See service times</a>.</p>}
     {step === "arrival" && <p>Here in person this Sunday? Enter your name and email. If you missed check-in, let the church office or your group leader know.</p>}
     {step === "invite" && <><p>Welcome, {identity.first.trim()}! Would you like to share a little more with our welcome team?</p>
       <button type="button" className="chi-check-primary" onClick={() => setStep("profile")}>Yes, share more <ArrowRight aria-hidden size={18}/></button>

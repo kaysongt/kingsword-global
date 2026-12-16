@@ -319,7 +319,12 @@ async def vendors(request: Request):
     if not user:
         return redirect("/login")
     readers = {email.strip().lower() for email in os.environ.get("OFFICE_VENDOR_REFERENCE_READERS", "").split(",")}
-    reference = json.loads(os.environ.get("OFFICE_VENDOR_REFERENCE", "{}")) if user["email"] in readers else None
+    reference = None
+    if user["email"] in readers:
+        try:
+            reference = json.loads(os.environ.get("OFFICE_VENDOR_REFERENCE", "{}"))
+        except ValueError:
+            log.warning("Chicago vendor reference setting could not be read.")
     return render("vendors.html", user=user, tracker=TRACKER, reference=reference)
 
 
@@ -327,6 +332,12 @@ def manage_page(db, user, **context):
     members = db.execute("""SELECT email, role, verifier IS NOT NULL, disabled, expires FROM office_members
                           ORDER BY disabled, email""").fetchall()
     return render("access.html", user=user, members=members, now=int(time.time()), **context)
+
+
+def record_access_change(db, user, email, action):
+    """Log who changed whose access. Setup and reset codes are never recorded."""
+    from pilot import audit
+    audit(db, user, 0, email, "staff access: " + action)
 
 
 @router.get("/access")
@@ -354,11 +365,13 @@ async def change_access(request: Request):
         lifetime = 3600 if reset else 7 * 86400
         db.execute("UPDATE office_members SET invitation=?,expires=? WHERE email=? AND disabled=0",
                    (digest(token), int(time.time()) + lifetime, email))
+        record_access_change(db, user, email, "issued reset or setup code")
         return manage_page(db, user, invited=email, code=token, reset=reset)
     if action == "revoke" and row and not row[2]:
         db.execute("UPDATE office_members SET disabled=1, invitation=NULL, expires=NULL WHERE email=?", (email,))
         db.execute("DELETE FROM office_sessions WHERE email=?", (email,))
         db.execute("DELETE FROM pilot_grants WHERE email=?", (email,))
+        record_access_change(db, user, email, "revoked")
         return redirect("/access")
     if action == "invite" and role in ROLES:
         if row and row[1] and not row[2]:
@@ -367,5 +380,6 @@ async def change_access(request: Request):
         db.execute("""INSERT INTO office_members(email,role,invitation,expires) VALUES (?,?,?,?)
             ON CONFLICT(email) DO UPDATE SET role=excluded.role,invitation=excluded.invitation,expires=excluded.expires,
             salt=NULL,verifier=NULL,disabled=0""", (email, role, digest(token), int(time.time())+7*86400))
+        record_access_change(db, user, email, "invited " + ROLES[role])
         return manage_page(db, user, invited=email, code=token)
     return manage_page(db, user, error="Choose a valid account and action.", status=400)

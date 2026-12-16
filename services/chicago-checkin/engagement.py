@@ -5,14 +5,15 @@ import io
 import logging
 import os
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
 from starlette.responses import Response
 import breeze_attendance as api
 import breeze_import as source
 from ministry import today
-from office import fields, render, redirect, require_office
+from office import LOCAL, fields, render, redirect, require_office
 from pathway import SOURCES
 from pilot import audit, invalid, transaction
 
@@ -440,5 +441,15 @@ async def timeline(request: Request):
     user = require_office(request)
     if not user:
         return redirect("/login")
-    return render("audit.html",user=user,rows=request.app.state.db.execute("""
-        SELECT at,actor,action,subject FROM pilot_log ORDER BY id DESC LIMIT 150""").fetchall())
+    rows = request.app.state.db.execute("""
+        SELECT at,actor,action,subject FROM pilot_log ORDER BY id DESC LIMIT 150""").fetchall()
+    return render("audit.html",user=user,rows=[(chicago_time(at),*rest) for at,*rest in rows])
+
+
+def chicago_time(stamp):
+    """pilot_log stores UTC; staff read Chicago time."""
+    try:
+        moment = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S").replace(tzinfo=ZoneInfo("UTC"))
+    except (TypeError, ValueError):
+        return stamp
+    return moment.astimezone(LOCAL).strftime("%b %-d, %Y · %-I:%M %p")

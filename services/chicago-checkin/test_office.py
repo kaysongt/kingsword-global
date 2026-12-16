@@ -134,6 +134,37 @@ class ChicagoOfficeTests(unittest.IsolatedAsyncioTestCase):
         db.execute("UPDATE office_members SET disabled=1")
         self.assertIsNone(reset("revoked"))
 
+    async def activate_admin(self):
+        await self.admin.post("/office/activate", data={
+            "email": "office@example.test", "code": "test-secret", "password": self.password})
+        page = await self.admin.get("/office/access")
+        return re.search(r'name="csrf" value="([^"]+)"', page.text)[1]
+
+    async def test_staff_access_changes_are_audited_without_recording_codes(self):
+        csrf = await self.activate_admin()
+        invite = {"action": "invite", "email": "leader@example.test", "role": "leader", "csrf": csrf}
+        code = re.search(r"<code>([^<]+)</code>", (await self.admin.post("/office/access", data=invite)).text)[1]
+        await self.admin.post("/office/access", data={**invite, "action": "reissue"})
+        await self.admin.post("/office/access", data={**invite, "action": "revoke"})
+        # Rejected or no-op requests must not be logged as changes.
+        await self.admin.post("/office/access", data={**invite, "email": "nobody@example.test", "action": "revoke"})
+        rows = app.state.db.execute("SELECT actor, subject, action FROM pilot_log ORDER BY id").fetchall()
+        self.assertEqual([r[2] for r in rows], [
+            "staff access: invited Ministry leader", "staff access: issued reset or setup code",
+            "staff access: revoked"])
+        self.assertTrue(all(r[0] == "office@example.test" and r[1] == "leader@example.test" for r in rows))
+        self.assertNotIn(code, str(rows))
+        timeline = (await self.admin.get("/office/audit")).text
+        self.assertIn("staff access: revoked", timeline)
+        self.assertNotIn(code, timeline)
+
+    async def test_malformed_vendor_reference_does_not_break_the_vendors_page(self):
+        await self.activate_admin()
+        with patch.dict(os.environ, {"OFFICE_VENDOR_REFERENCE": "{not json"}):
+            page = await self.admin.get("/office/vendors")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Open live directory", page.text)
+
     async def test_staff_reset_keeps_permissions_and_ends_old_sessions_on_use(self):
         await self.admin.post("/office/activate", data={
             "email": "office@example.test", "code": "test-secret", "password": self.password,
