@@ -4,11 +4,12 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { LocationGlobe, type GlobeLocation } from "@/components/location-globe";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { GrowOnTheGo } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
 import { DIRECTORY_LOCATIONS, directorySource } from "@/lib/location-directory";
 import { LOCATION_MEDIA } from "@/lib/location-media";
-import { LOCATIONS, locationHref, mapHref, phoneHref, type PublicContext } from "@/lib/locations";
+import { LOCATIONS, NETWORK, locationHref, mapHref, phoneHref, type PublicContext } from "@/lib/locations";
 
 export function CinematicDirectory({ context }: { context: PublicContext }) {
   return (
@@ -124,9 +125,14 @@ export function CinematicHome({ context }: { context: PublicContext }) {
               <p>
                 We worship together, learn from Scripture, and help each other put our faith into practice throughout the week.
               </p>
-              <Link className="kw-text-link" href="/about">
-                Discover our story <ArrowUpRight size={20} />
-              </Link>
+              <div className="kw-story-links">
+                <Link className="kw-text-link" href="/about">
+                  Discover our story <ArrowUpRight size={17} />
+                </Link>
+                <Link className="kw-text-link" href="/about#creed">
+                  Our creed <ArrowUpRight size={17} />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -186,8 +192,20 @@ export function CinematicHome({ context }: { context: PublicContext }) {
                 LOCATION_MEDIA.london.videos[1],
               ]}
             />
+            <div className="kw-listen-more">
+              <a className="kw-text-link" href={NETWORK.watchUrl}>
+                Browse sermons <ArrowUpRight size={17} />
+              </a>
+              <a className="kw-text-link" href={NETWORK.youtubeUrl}>
+                Watch on YouTube <ArrowUpRight size={17} />
+              </a>
+              <a className="kw-text-link" href={NETWORK.podcastUrl}>
+                KingsWord Everywhere podcast <ArrowUpRight size={17} />
+              </a>
+            </div>
           </div>
         </section>
+        <GrowOnTheGo />
       </main>
       <SiteFooter context={context} />
     </div>

@@ -31,7 +31,7 @@ try {
 
   // Publish only routes intended for anonymous review.
   const publicEntries = new Set([
-    "about", "children", "contact", "explore",
+    "about", "children", "contact", "explore", "giving",
     "locations", "privacy", "globals.css", "kingsword.css", "layout.tsx", "page.tsx",
   ]);
   for (const entry of await readdir(join(stage, "src/app"))) {

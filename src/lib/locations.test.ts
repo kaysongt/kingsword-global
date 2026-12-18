@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
-import { LOCATIONS, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
+import { LOCATIONS, NETWORK, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
 
 describe("location routing", () => {
   it("lists Ikeja and Lekki once each and keeps countries out of the city picker", () => {
@@ -33,6 +33,21 @@ describe("location routing", () => {
     expect(localHref({ location: london, basePath: "/locations/london", customDomain: false }, "contact")).toBe("/locations/london/contact");
     expect(localHref({ location: london, basePath: "", customDomain: true }, "contact")).toBe("/contact");
     expect(locationBySlug("missing")).toBeUndefined();
+  });
+
+  it("keeps the worldwide fund and the six church giving destinations distinct", () => {
+    expect(NETWORK.giveUrl).toBe("https://www.kingsword.org/give");
+    const giving = Object.fromEntries(LOCATIONS.map(({ slug, giveUrl }) => [slug, giveUrl]));
+    expect(giving).toMatchObject({
+      chicago: expect.stringMatching(/^https:\/\/checkout\.square\.site\/merchant\/Y1YR8C3GQD9HJ\//),
+      calgary: "https://kingswordcalgary.churchcenter.com/giving",
+      dallas: "https://kingsworddallas.org/give/",
+      ikeja: "https://www.kingswordikeja.org/give",
+      london: "https://kingswordlondon.org/give/",
+      "port-harcourt": "https://cuepay.link/kingswordph/",
+    });
+    const targets = [NETWORK.giveUrl, ...Object.values(giving).filter(Boolean)];
+    expect(new Set(targets).size).toBe(targets.length);
   });
 
   it("does not send other congregations' donations to Chicago", () => {

@@ -6,6 +6,13 @@ export const NETWORK = {
   description: "Find a KingsWord congregation, check local service times and plan your visit.",
   directoryUrl: "https://www.kingsword.org/locations",
   watchUrl: "https://www.kingsword.org/sermons",
+  giveUrl: "https://www.kingsword.org/give",
+  creedUrl: "https://www.kingsword.org/about#creed",
+  devotionalUrl: "https://lp.constantcontactpages.com/sl/d3gV4dL",
+  youtubeUrl: "https://www.youtube.com/@KingsWordEveryWhere",
+  podcastUrl: "https://podcasts.apple.com/us/podcast/kingsword-everywhere/id1729384780",
+  appStoreUrl: "https://apps.apple.com/ng/app/kingsword-global/id1027611836",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=com.plagtibmobile.login.android5cc2b5346034e",
 };
 
 export type Congregation = { name: string; address: string; phone: string; locationSlug?: string };
@@ -51,6 +58,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     congregations: [
       { name: "The Charis Centre", address: "Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Ikeja, Lagos", phone: "+234 810 000 0650" },
     ],
+    giveUrl: "https://www.kingswordikeja.org/give",
     sourceUrl: "https://www.kingswordikeja.org/",
   },
   {
@@ -64,6 +72,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
       { day: "Friday · The Secret Place", time: "5:30 PM", note: "A time of immersion in prayer." },
     ],
     congregations: [portHarcourt], email: "kicportharcourt@kingsword.org",
+    giveUrl: "https://cuepay.link/kingswordph/",
     watchUrl: "https://mixlr.com/kingswordphservice", sourceUrl: "https://ph.kingsword.org/",
   },
   {
@@ -73,6 +82,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     timezone: "America/Edmonton",
     services: [{ day: "Sunday", time: "9:30 AM", note: "Worship with us in Calgary. All times are local." }],
     congregations: [{ name: "KingsWord Calgary", address: "5811 46 St SE, Calgary, Alberta T2C 4Y5", phone: "+1 587 210 5340" }],
+    giveUrl: "https://kingswordcalgary.churchcenter.com/giving",
     sourceUrl: "https://kingswordcalgary.churchcenter.com/home",
   },
   {
@@ -95,6 +105,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     congregations: [{ name: "The Graceland", address: "107–115 Eastmoor Street, Charlton, London SE7 8LX", phone: "+44 20 3026 0745" }],
     email: "hello@kingswordlondon.org",
     watchUrl: "https://kingswordlondon.org/watch-live/live/",
+    giveUrl: "https://kingswordlondon.org/give/",
     sourceUrl: "https://kingswordlondon.org/",
   },
 ];

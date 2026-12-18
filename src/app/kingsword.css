@@ -1829,3 +1829,24 @@
   .kw-nav-links { display: none; }
   .kw-nav-mobile { display: block; }
 }
+
+.kw-nav-links .kw-nav-action.kw-global-give, .kw-nav-action.kw-mobile-give {
+  background: #142e4b;
+  color: white;
+  border-color: transparent;
+  padding-inline: 27px;
+}
+.kw-nav-links .kw-global-give:hover, .kw-nav-action.kw-mobile-give:hover { background: #1743ad; }
+.kw-nav-action.kw-mobile-give { display: none; }
+@media (max-width: 1150px) {
+  .kw-nav-inner:has(.kw-mobile-give) { gap: 14px; }
+  .kw-nav-action.kw-mobile-give {
+    display: inline-flex;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 750;
+  }
+}
+.kw-nav-mobile nav { max-height: calc(100dvh - 104px); overflow: auto; }

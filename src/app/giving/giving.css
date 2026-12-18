@@ -1,0 +1,91 @@
+.kw-giving {
+  padding-block: clamp(40px, 5vw, 80px) clamp(56px, 7vw, 104px);
+}
+.kw-giving h1 {
+  margin: 12px 0 clamp(26px, 3.4vw, 52px);
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1.05;
+}
+.kw-giving-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 7vw, 112px);
+}
+.kw-giving-choices h2 {
+  font-size: clamp(30px, 3vw, 46px);
+  line-height: 1.1;
+}
+.kw-giving-choices p {
+  font-size: 16px;
+  line-height: 1.7;
+  margin-top: 14px;
+}
+.kw-giving-world {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 110px;
+  padding: clamp(24px, 3.5vw, 56px);
+  color: white;
+  border-radius: 20px;
+  background: #10253f;
+}
+.kw-giving-world img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 36%;
+}
+.kw-giving-world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #08182e94, #07183233 25%, #081932ed 79%);
+}
+.kw-giving-world > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.kw-giving-world p { max-width: 430px; }
+.kw-giving-world .kw-button {
+  margin-top: 26px;
+  background: #ffca64;
+  border: none;
+  color: #10253f;
+}
+.kw-giving-world .kw-button:hover { background: #ffdb93; }
+.kw-giving-local { padding-block: 12px; }
+.kw-giving-local p, .kw-giving-local a span { color: var(--kw-muted); }
+.kw-giving-local ul {
+  margin-block: 24px;
+  border-top: 1px solid #172c4538;
+}
+.kw-giving-local li a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  padding-block: 15px;
+  border-bottom: 1px solid #172c4538;
+  font-size: 14px;
+}
+.kw-giving-local strong {
+  font-size: 19px;
+  letter-spacing: -.03em;
+}
+.kw-giving-local svg, .kw-giving-local li a:hover { color: var(--kw-accent); }
+@media (max-width: 800px) {
+  .kw-giving-choices { grid-template-columns: 1fr; }
+  .kw-giving-local { padding: 0; }
+  .kw-giving-local li a { gap: 10px; font-size: 13px; }
+  .kw-giving-local strong { font-size: 17px; }
+  .kw-giving-world .kw-button { padding-inline: 15px; gap: 12px; }
+}

@@ -27,3 +27,31 @@
   gap: 6px 16px;
   padding-block: 12px;
 }
+@media (min-width: 901px) {
+  .kw-footer-compact .kw-footer-global {
+    grid-template-columns: 1.4fr 0.85fr 1fr 0.9fr;
+  }
+}
+@media (max-width: 900px) {
+  .kw-footer-compact .kw-footer-global {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 24px;
+  }
+  .kw-footer-global .kw-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 650px) {
+  .kw-footer-compact .kw-footer-global {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kw-footer-global [aria-label="KingsWord resources"] {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    order: 1;
+  }
+  .kw-footer-global [aria-label="KingsWord resources"] p {
+    grid-column: 1 / -1;
+  }
+}

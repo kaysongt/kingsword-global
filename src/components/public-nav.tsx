@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { MobileNavigation } from "./mobile-navigation";
 import { getPublicContext, networkHomeHref } from "@/lib/public-context";
 import { localHref, type PublicContext } from "@/lib/locations";
 
@@ -9,6 +10,7 @@ export async function PublicNav({
 }: { context?: PublicContext } = {}) {
   const context = supplied ?? (await getPublicContext());
   const { location } = context;
+  const home = await networkHomeHref();
   const links = location?.slug === "chicago" ? [
     { label: "Chicago home", href: localHref(context) },
     { label: "Visit", href: localHref(context, "#visit") },
@@ -22,7 +24,11 @@ export async function PublicNav({
     { label: "Our locations", href: "/locations" },
     ...(location
       ? [{ label: "Plan a visit", href: localHref(context, "#visit") }]
-      : []),
+      : [
+          { label: "Our creed", href: "/about#creed" },
+          { label: "Grow on the Go", href: `${home}#grow` },
+          { label: "Daily devotional", href: `${home}#devotional` },
+        ]),
     { label: "Connect", href: localHref(context, "contact") },
   ];
   return (
@@ -32,7 +38,7 @@ export async function PublicNav({
       </a>
       <div className="kw-shell kw-nav-inner">
         <Link
-          href={await networkHomeHref()}
+          href={home}
           className="kw-brand"
           aria-label="KingsWord home"
         >
@@ -63,11 +69,10 @@ export async function PublicNav({
               Give <ArrowUpRight size={14} />
             </a>
           )}
+          {!location && <Link href="/giving" className="kw-nav-action kw-global-give">Give</Link>}
         </nav>
-        <details className="kw-nav-mobile">
-          <summary aria-label="Open navigation">
-            <Menu size={20} />
-          </summary>
+        {!location && <Link href="/giving" className="kw-nav-action kw-mobile-give">Give</Link>}
+        <MobileNavigation>
           <nav aria-label="Mobile navigation">
             {links.map((link) => (
               <Link key={link.href} href={link.href}>
@@ -84,7 +89,7 @@ export async function PublicNav({
               </a>
             )}
           </nav>
-        </details>
+        </MobileNavigation>
       </div>
     </header>
   );

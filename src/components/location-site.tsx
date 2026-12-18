@@ -12,6 +12,7 @@ import {
 import { ChicagoNextSteps } from "@/components/chicago-community";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { GlobalCreed } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
 import { ChurchDirectoryList, CinematicDirectory } from "@/components/cinematic-home";
@@ -29,6 +30,18 @@ const LEADERS: Record<
   string,
   { name: string; role: string; description: string }[]
 > = {
+  global: [
+    {
+      name: "Dr. Kay Ijisesan",
+      role: "Founder",
+      description: "Dr. Kay founded KingsWord Ministries International and leads its work of raising a supernatural army around the world.",
+    },
+    {
+      name: "Pastor May Ijisesan",
+      role: "Ministry leadership",
+      description: "Pastor May serves alongside Dr. Kay, overseeing the KingsWord and The New church families.",
+    },
+  ],
   chicago: [
     {
       name: "Dr. Kayode Ijisesan",
@@ -430,6 +443,7 @@ export function CinematicInformationPage({
   const location = context.location;
   const media = LOCATION_MEDIA[location?.slug ?? "chicago"];
   const name = location ? `KingsWord ${location.name}` : "KingsWord";
+  const leaders = LEADERS[location?.slug ?? "global"] ?? [];
   const titles = {
     about: (
       <>
@@ -486,7 +500,7 @@ export function CinematicInformationPage({
                 </h2>
                 <p>
                   {location?.description ??
-                    "KingsWord Ministries International brings together church communities across Africa, Europe and North America. The ministry was commissioned in 1997 with a calling to raise people of the Word and the Spirit."}
+                    "In 1990, Dr. Kay Ijisesan received a call to raise a supernatural army. Victory Christian Fellowship began in 1993, and in 1997 KingsWord Ministries International was commissioned."}
                 </p>
                 <p>
                   We teach the Word, emphasize victory through Jesus Christ, and
@@ -536,44 +550,46 @@ export function CinematicInformationPage({
               </Reveal>
             </div>
           </section>
-          <section className="kw-section kw-watch">
-            <div className="kw-shell">
-              <div className="kw-section-heading">
-                <div>
-                  <p className="kw-kicker">WHAT GUIDES US</p>
-                  <h2>What we believe.</h2>
+          {!location ? <GlobalCreed /> : (
+            <section className="kw-section kw-watch">
+              <div className="kw-shell">
+                <div className="kw-section-heading">
+                  <div>
+                    <p className="kw-kicker">WHAT GUIDES US</p>
+                    <h2>What we believe.</h2>
+                  </div>
+                </div>
+                <div className="kw-values">
+                  {[
+                    {
+                      title: "The Word",
+                      body: "Scripture shapes our understanding of God and becomes the foundation for everyday life.",
+                    },
+                    {
+                      title: "The Spirit",
+                      body: "Prayer, worship and a Spirit-filled life make room for God to work in and through us.",
+                    },
+                    {
+                      title: "Our purpose",
+                      body: "We equip people to serve faithfully, grow in grace and carry the love of Jesus into their communities.",
+                    },
+                  ].map((value, index) => (
+                    <article key={value.title}>
+                      <span>0{index + 1}</span>
+                      <h3>{value.title}</h3>
+                      <p>{value.body}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
-              <div className="kw-values">
-                {[
-                  {
-                    title: "The Word",
-                    body: "Scripture shapes our understanding of God and becomes the foundation for everyday life.",
-                  },
-                  {
-                    title: "The Spirit",
-                    body: "Prayer, worship and a Spirit-filled life make room for God to work in and through us.",
-                  },
-                  {
-                    title: "Our purpose",
-                    body: "We equip people to serve faithfully, grow in grace and carry the love of Jesus into their communities.",
-                  },
-                ].map((value, index) => (
-                  <article key={value.title}>
-                    <span>0{index + 1}</span>
-                    <h3>{value.title}</h3>
-                    <p>{value.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-          {(LEADERS[location?.slug ?? "chicago"] ?? []).length > 0 && (
+            </section>
+          )}
+          {leaders.length > 0 && (
             <section className="kw-section">
               <div className="kw-shell">
                 <p className="kw-kicker">MEET OUR LEADERS</p>
                 <div className="kw-leaders">
-                  {LEADERS[location?.slug ?? "chicago"].map((leader) => (
+                  {leaders.map((leader) => (
                     <article key={leader.name}>
                       <p>{leader.role}</p>
                       <h2>{leader.name}</h2>

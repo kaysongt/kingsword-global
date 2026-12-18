@@ -2,7 +2,7 @@ import "./site-footer.css";
 import { CHURCH } from "@/lib/church";
 import Image from "next/image";
 import Link from "next/link";
-import { getPublicContext } from "@/lib/public-context";
+import { getPublicContext, networkHomeHref } from "@/lib/public-context";
 import {
   LOCATIONS,
   localHref,
@@ -16,12 +16,13 @@ export async function SiteFooter({
 }: { context?: PublicContext } = {}) {
   const context = supplied ?? (await getPublicContext());
   const { location } = context;
+  const home = await networkHomeHref();
   return (
     <footer className="kw-footer kw-footer-compact">
       <div className="kw-shell">
-        <div className="kw-footer-main">
+        <div className={location ? "kw-footer-main" : "kw-footer-main kw-footer-global"}>
           <div className="kw-footer-brand">
-            <Link href={localHref(context)} aria-label="KingsWord home">
+            <Link href={location ? localHref(context) : home} aria-label="KingsWord home">
               <Image
                 src="/brand/kingsword-complete.png"
                 width={175}
@@ -42,6 +43,16 @@ export async function SiteFooter({
               </Link>
             ))}
           </nav>
+          {!location && (
+            <nav aria-label="KingsWord resources">
+              <p>Grow in faith</p>
+              <Link href="/about#creed">Our creed</Link>
+              <Link href={`${home}#grow`}>Grow on the Go</Link>
+              <a href={NETWORK.devotionalUrl}>Subscribe to the devotional</a>
+              <a href={NETWORK.watchUrl}>Sermons</a>
+              <a href={NETWORK.podcastUrl}>Podcast</a>
+            </nav>
+          )}
           <nav aria-label="Footer navigation">
             <p>Your next step</p>
             <Link href={localHref(context, "about")}>Our story</Link>
@@ -58,6 +69,7 @@ export async function SiteFooter({
               <Link href={localHref(context, "gatherings")}>Gatherings</Link>
               <a href={CHURCH.staffLogin}>Staff &amp; leaders</a>
             </>}
+            {!location && <Link href="/giving">Give online</Link>}
             {location?.giveUrl && (
               <a
                 href={location.giveUrl}
