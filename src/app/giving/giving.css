@@ -89,3 +89,13 @@
   .kw-giving-local strong { font-size: 17px; }
   .kw-giving-world .kw-button { padding-inline: 15px; gap: 12px; }
 }
+.kw-giving-local strong small {
+  margin-left: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--kw-muted);
+  letter-spacing: normal;
+}
+@media (max-width: 530px) {
+  .kw-giving-local strong small { display: block; margin-left: 0; }
+}

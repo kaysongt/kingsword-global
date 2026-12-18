@@ -41,12 +41,16 @@ export default async function GivingPage() {
           </section>
           <section className="kw-giving-local">
             <h2>Your local church</h2>
-            <p>Choose your city to open your church’s giving page.</p>
+            <p>Select your church to open its giving options.</p>
             <ul>
               {churches.map(({ name, slug, region, giveUrl }) => (
                 <li key={slug}>
                   <a href={giveUrl}>
-                    <strong>{name}</strong>
+                    <strong>{name}
+                      {slug === "london" && <small>Stripe</small>}
+                      {slug === "dallas" && <small>Subsplash</small>}
+                      {slug === "ikeja" && <small>Bank details</small>}
+                    </strong>
                     <span>{region}</span>
                     <ArrowUpRight size={19} aria-hidden="true" />
                   </a>

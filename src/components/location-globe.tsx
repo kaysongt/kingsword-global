@@ -380,6 +380,7 @@ export function LocationGlobe({ locations }: { locations: GlobeLocation[] }) {
             <Link
               key={location.slug}
               href={location.href}
+              prefetch={false}
               ref={(node) => {
                 pinsRef.current[index] = node;
               }}

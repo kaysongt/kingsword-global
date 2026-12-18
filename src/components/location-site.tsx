@@ -15,11 +15,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { GlobalCreed } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
-import { ChurchDirectoryList, CinematicDirectory } from "@/components/cinematic-home";
+import { ChurchFinder } from "@/components/church-finder";
+import { CinematicDirectory } from "@/components/cinematic-home";
 import { LOCATION_MEDIA } from "@/lib/location-media";
 import {
   DALLAS_CHILDREN,
-  DALLAS_LINKS,
   localHref,
   mapHref,
   phoneHref,
@@ -124,7 +124,7 @@ export function VisitSection({ context }: { context: PublicContext }) {
     return (
       <section className="kw-section">
         <div className="kw-shell">
-          <CinematicDirectory context={context} />
+          <CinematicDirectory />
         </div>
       </section>
     );
@@ -148,17 +148,13 @@ export function VisitSection({ context }: { context: PublicContext }) {
               location.services.map((service) => (
                 <div key={service.day} className="kw-service-time">
                   <p>{service.day}</p>
-                  <strong>{service.time}</strong>
+                  <strong className={service.time.length > 16 ? "kw-multiple-times" : undefined}>{service.time}</strong>
                   <span>{service.note}</span>
                 </div>
               ))
             ) : (
               <p className="kw-body">
-                Call the church or visit the{" "}
-                <a className="kw-text-link" href={location.sourceUrl}>
-                  KingsWord {location.name} website <ArrowUpRight size={16} />
-                </a>{" "}
-                to confirm service times.
+                Please call the church to confirm this week’s service times.
               </p>
             )}
             <small>
@@ -225,8 +221,8 @@ export function VisitSection({ context }: { context: PublicContext }) {
                 Dress comfortably. Water and coffee are available in the lobby
                 before the service.
               </p>
-              <a className="kw-text-link" href={location.sourceUrl}>
-                Let the Dallas team know you’re coming <ArrowUpRight size={16} />
+              <a className="kw-text-link" href={phoneHref(location.congregations[0].phone)}>
+                Call the Dallas team <ArrowUpRight size={16} />
               </a>
             </article>
           </div>
@@ -379,11 +375,11 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
             ))}
             {location.slug === "dallas" && (
               <div className="kw-place-actions">
-                <a className="kw-text-link" href={DALLAS_LINKS.events}>
-                  Dallas events <ArrowUpRight size={16} />
+                <a className="kw-text-link" href="#visit">
+                  Sunday gatherings <ArrowDown size={16} />
                 </a>
-                <a className="kw-text-link" href={DALLAS_LINKS.articles}>
-                  Articles <ArrowUpRight size={16} />
+                <a className="kw-text-link" href={`mailto:${location.email}?subject=Dallas%20events`}>
+                  Ask about Dallas events <ArrowUpRight size={16} />
                 </a>
               </div>
             )}
@@ -500,7 +496,7 @@ export function CinematicInformationPage({
                 </h2>
                 <p>
                   {location?.description ??
-                    "In 1990, Dr. Kay Ijisesan received a call to raise a supernatural army. Victory Christian Fellowship began in 1993, and in 1997 KingsWord Ministries International was commissioned."}
+                    "Dr. Kay Ijisesan received a call to raise a supernatural army. Today, KingsWord and The New are a family of churches across Africa, Europe and North America."}
                 </p>
                 <p>
                   We teach the Word, emphasize victory through Jesus Christ, and
@@ -511,9 +507,9 @@ export function CinematicInformationPage({
                 {location?.slug === "port-harcourt" && (
                   <>
                     <p>{media.story}</p>
-                    <a className="kw-text-link" href={location.sourceUrl}>
-                      Visit the Port Harcourt church website <ArrowUpRight size={16} />
-                    </a>
+                    <Link className="kw-text-link" href={localHref(context, "#visit")}>
+                      Visit KingsWord Port Harcourt <ArrowUpRight size={16} />
+                    </Link>
                   </>
                 )}
                 {location?.slug === "dallas" && (
@@ -528,9 +524,9 @@ export function CinematicInformationPage({
                       Its mission is to help people live by Scripture, follow
                       the Holy Spirit and fulfill their God-given purpose.
                     </p>
-                    <a className="kw-text-link" href={DALLAS_LINKS.about}>
-                      Read the Dallas history, values and creed <ArrowUpRight size={16} />
-                    </a>
+                    <Link className="kw-text-link" href="/about#creed">
+                      Read our creed <ArrowUpRight size={16} />
+                    </Link>
                   </>
                 )}
                 <Link
@@ -703,25 +699,7 @@ export function CinematicLocationsPage({
 }) {
   return (
     <SiteFrame context={context}>
-      <section className="kw-info-hero">
-        <div className="kw-shell">
-          <h1>
-            Find your <em>KingsWord church.</em>
-          </h1>
-          <p>
-            Find service times, directions and a look inside your local congregation.
-          </p>
-          <Link href="/explore" className="kw-text-link">
-            Explore the globe <ArrowUpRight size={18} />
-          </Link>
-        </div>
-      </section>
-      <section className="kw-section">
-        <div className="kw-shell">
-          <CinematicDirectory context={context} />
-        </div>
-      </section>
-      <ChurchDirectoryList />
+      <ChurchFinder />
     </SiteFrame>
   );
 }

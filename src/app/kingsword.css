@@ -538,23 +538,6 @@
 .globe-pin:hover, .globe-pin:focus-visible { z-index: 6 !important; }
 .globe-highlight { min-height: 230px; }
 .kw-directory-link { margin-top: 32px; }
-.kw-directory-list { background: var(--kw-surface-soft); }
-.kw-directory-country { margin-top: 40px; }
-.kw-directory-country ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
-  gap: 24px 32px;
-  margin-top: 16px;
-}
-.kw-directory-country li {
-  border-top: 1px solid var(--kw-line);
-  padding: 18px 0;
-  scroll-margin-top: 95px;
-}
-.kw-directory-country li:target { border-top: 3px solid var(--kw-accent); }
-.kw-directory-country h4 { font-weight: 800; }
-.kw-directory-country p { font-size: 14px; margin-top: 4px; }
-.kw-directory-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
 .globe-location-bar button {
   display: flex;
   align-items: center;
@@ -1150,6 +1133,10 @@
 }
 .kw-service-time p {
   font-size: 14px;
+}
+.kw-service-time strong.kw-multiple-times {
+  font-size: clamp(24px, 2.5vw, 32px);
+  text-wrap: balance;
 }
 .kw-service-time strong {
   display: block;
@@ -1831,12 +1818,9 @@
 }
 
 .kw-nav-links .kw-nav-action.kw-global-give, .kw-nav-action.kw-mobile-give {
-  background: #142e4b;
-  color: white;
   border-color: transparent;
   padding-inline: 27px;
 }
-.kw-nav-links .kw-global-give:hover, .kw-nav-action.kw-mobile-give:hover { background: #1743ad; }
 .kw-nav-action.kw-mobile-give { display: none; }
 @media (max-width: 1150px) {
   .kw-nav-inner:has(.kw-mobile-give) { gap: 14px; }
@@ -1850,3 +1834,35 @@
   }
 }
 .kw-nav-mobile nav { max-height: calc(100dvh - 104px); overflow: auto; }
+
+/* The supplied gold Global mark sits on the same navy as the globe. */
+.kw-nav, .kw-footer.kw-footer-compact {
+  background: #10253f;
+  color: #fff8ea;
+  border-color: #ffffff28;
+}
+.kw-nav .kw-brand img { width: 162px; }
+.kw-nav .kw-nav-links a:not(.kw-nav-action),
+.kw-footer.kw-footer-compact nav,
+.kw-footer-compact .kw-footer-brand p,
+.kw-footer-compact .kw-footer-bottom { color: #dee6ef; }
+.kw-nav .kw-nav-links a:not(.kw-nav-action):hover,
+.kw-footer.kw-footer-compact nav > p,
+.kw-footer.kw-footer-compact nav a:hover { color: #ffd47f; }
+.kw-nav .kw-nav-action {
+  background: #ffcf75;
+  border-color: transparent;
+  color: #10253f;
+}
+.kw-nav .kw-nav-action:hover { background: #ffdf9c; color: #10253f; }
+.kw-nav .kw-nav-mobile nav { color: #172c45; }
+.kw-nav .kw-brand-location, .kw-footer-compact .kw-footer-bottom { border-color: #ffffff35; }
+.kw-nav :focus-visible, .kw-footer :focus-visible { outline-color: #ffcf75; }
+.kw-nav-mobile nav :focus-visible { outline-color: #1743ad; }
+.kw-footer-compact .kw-footer-brand img { width: 154px; }
+@media (max-width: 650px) {
+  .kw-nav .kw-brand img { width: 118px; }
+  .kw-nav .kw-brand-location { letter-spacing: .04em; }
+  .kw-nav-inner { gap: 12px; }
+  .kw-nav .kw-brand { flex-shrink: 1; }
+}

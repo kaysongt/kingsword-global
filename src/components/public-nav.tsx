@@ -43,10 +43,10 @@ export async function PublicNav({
           aria-label="KingsWord home"
         >
           <Image
-            src="/brand/kingsword-complete.png"
-            width={154}
-            height={100}
-            alt="KingsWord Everywhere"
+            src="/brand/kingsword-global.webp"
+            width={162}
+            height={108}
+            alt="KingsWord Global"
             preload
           />
           {location && (

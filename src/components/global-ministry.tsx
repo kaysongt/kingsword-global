@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Mail, Smartphone } from "lucide-react";
 import { NETWORK } from "@/lib/locations";
+import { MinistryHistory, ChurchCreed } from "./ministry-history";
 import "./global-ministry.css";
 
 const values = [
@@ -14,20 +15,8 @@ const values = [
 export function GlobalCreed() {
   return (
     <>
-      <section id="creed" className="kw-creed kw-section" aria-labelledby="kw-creed-heading">
-        <div className="kw-shell">
-          <div>
-            <h2 id="kw-creed-heading">Our creed</h2>
-            <p>Across KingsWord and The New, we share a declaration of faith. It reminds us to follow the Holy Spirit, persevere in the face of fear and bring joy to our cities.</p>
-            <a href={NETWORK.creedUrl} className="kw-text-link">
-              Read the full creed <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-          <blockquote cite={NETWORK.creedUrl}>
-            “I am a Man of the Word, yielded to the Spirit, and committed to God’s purpose for my life.”
-          </blockquote>
-        </div>
-      </section>
+      <MinistryHistory />
+      <ChurchCreed />
       <section className="kw-shell kw-section kw-global-values">
         <p className="kw-kicker">What guides us</p>
         <h2>Our core values</h2>
@@ -52,7 +41,7 @@ export function GrowOnTheGo() {
         <div className="kw-growth-app">
           <p className="kw-kicker"><Smartphone size={17} aria-hidden="true" /> KingsWord Global app</p>
           <h2 id="kw-growth-heading">Grow on <em>the Go.</em></h2>
-          <p>Take Sunday’s message into your week. Listen to a sermon on your commute, read a devotional or join a service live in the KingsWord Global app.</p>
+          <p>Take Sunday’s message into your week. Listen to a sermon as you commute, read a devotional or join a live service from the KingsWord Global app.</p>
           <div className="kw-app-downloads">
             <a href={NETWORK.appStoreUrl} className="kw-button">
               <span><small>iPhone &amp; iPad</small>App Store</span>

@@ -5,11 +5,11 @@ import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { LOCATIONS, localHref, locationHref, mapHref, phoneHref, type PublicContext } from "@/lib/locations";
 
-export function LocationDirectory({ context }: { context: PublicContext }) {
+export function LocationDirectory() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {LOCATIONS.map((location, index) => (
-        <Link key={location.slug} href={locationHref(location, context.customDomain)} className="group flex min-h-64 flex-col justify-between rounded-2xl border border-[var(--line)] bg-white p-8 transition-colors hover:border-[var(--forest)] hover:bg-[var(--paper)]">
+        <Link key={location.slug} href={locationHref(location)} className="group flex min-h-64 flex-col justify-between rounded-2xl border border-[var(--line)] bg-white p-8 transition-colors hover:border-[var(--forest)] hover:bg-[var(--paper)]">
           <div className="flex justify-between gap-4 text-sm font-bold text-[var(--ink-soft)]"><span>{location.region}</span><span aria-hidden="true">0{index + 1}</span></div>
           <div><h3 className="display mt-10 text-4xl font-medium">{location.name}</h3><p className="mt-3 text-base text-[var(--ink-soft)]">{location.tagline}</p></div>
           <span className="mt-7 flex items-center gap-2 text-sm font-bold">Explore {location.name} <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></span>
@@ -34,20 +34,20 @@ export function NetworkHome({ context }: { context: PublicContext }) {
             <Image src="/brand/hero-worship.jpg" alt="Worship at KingsWord Chicago" fill priority sizes="(min-width: 1024px) 48vw, 100vw" className="object-cover" />
           </figure>
         </div>
-        <div className="border-t border-white/20"><div className="page-shell flex flex-wrap gap-x-8 gap-y-3 py-6 text-sm font-bold text-white/80">{LOCATIONS.map((location) => <Link key={location.slug} href={locationHref(location, context.customDomain)}>{location.name}</Link>)}</div></div>
+        <div className="border-t border-white/20"><div className="page-shell flex flex-wrap gap-x-8 gap-y-3 py-6 text-sm font-bold text-white/80">{LOCATIONS.map((location) => <Link key={location.slug} href={locationHref(location)}>{location.name}</Link>)}</div></div>
       </section>
-      <section id="locations" className="scroll-mt-8 py-20 md:py-28"><div className="page-shell"><p className="eyebrow">Find your community</p><div className="mb-12 mt-5 flex flex-wrap items-end justify-between gap-6"><h2 className="display max-w-2xl text-5xl leading-tight md:text-6xl">Different places.<br />The same welcome.</h2><p className="max-w-sm text-lg leading-8 text-[var(--ink-soft)]">Choose a location for service times, directions and ways to connect.</p></div><LocationDirectory context={context} /></div></section>
+      <section id="locations" className="scroll-mt-8 py-20 md:py-28"><div className="page-shell"><p className="eyebrow">Find your community</p><div className="mb-12 mt-5 flex flex-wrap items-end justify-between gap-6"><h2 className="display max-w-2xl text-5xl leading-tight md:text-6xl">Different places.<br />The same welcome.</h2><p className="max-w-sm text-lg leading-8 text-[var(--ink-soft)]">Choose a location for service times, directions and ways to connect.</p></div><LocationDirectory /></div></section>
     </main><SiteFooter context={context} /></>
   );
 }
 
 export function LocationsPage({ context }: { context: PublicContext }) {
-  return <><PublicNav context={context} /><main id="main-content" className="page-shell py-20"><p className="eyebrow">KingsWord everywhere</p><h1 className="display mt-6 text-5xl md:text-7xl">Find your church family.</h1><p className="mt-6 mb-12 max-w-2xl text-lg leading-8 text-[var(--ink-soft)]">Choose your city to plan a visit.</p><LocationDirectory context={context} /></main><SiteFooter context={context} /></>;
+  return <><PublicNav context={context} /><main id="main-content" className="page-shell py-20"><p className="eyebrow">KingsWord everywhere</p><h1 className="display mt-6 text-5xl md:text-7xl">Find your church family.</h1><p className="mt-6 mb-12 max-w-2xl text-lg leading-8 text-[var(--ink-soft)]">Choose your city to plan a visit.</p><LocationDirectory /></main><SiteFooter context={context} /></>;
 }
 
 function VisitDetails({ context }: { context: PublicContext }) {
   const location = context.location;
-  if (!location) return <LocationDirectory context={context} />;
+  if (!location) return <LocationDirectory />;
   return (
     <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
       <div><p className="eyebrow">Worship with us</p><h2 className="display mt-5 text-4xl leading-tight">Plan your visit.</h2>

@@ -1,0 +1,91 @@
+.kw-finder, .kw-church-profile {
+  padding-block: clamp(36px, 5vw, 76px) clamp(56px, 7vw, 96px);
+}
+.kw-finder-title, .kw-finder-summary, .kw-finder h3, .kw-finder-summary button,
+.kw-finder-tools label, .kw-church-visit h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.kw-finder-title, .kw-finder-summary, .kw-finder h3 { justify-content: space-between; }
+.kw-finder-title { flex-wrap: wrap; gap: 24px; }
+.kw-finder h1, .kw-church-profile h1 {
+  font-size: clamp(44px, 6vw, 84px);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.kw-finder-tools {
+  display: grid;
+  grid-template-columns: 1fr minmax(215px, 24%);
+  gap: 16px;
+  margin: 38px 0 10px;
+}
+.kw-finder-tools label, .kw-finder-tools select {
+  background: #fffdf8;
+  border: 1px solid #172c4540;
+  padding: 0 18px;
+  min-height: 58px;
+  border-radius: 10px;
+  min-width: 0;
+  font-size: 16px;
+}
+.kw-finder-tools label:focus-within { outline: 2px solid var(--kw-accent); }
+.kw-finder-tools svg, .kw-finder h3 svg { flex-shrink: 0; color: var(--kw-accent); }
+.kw-finder-tools input { width: 100%; min-width: 0; padding-block: 14px; }
+.kw-finder-tools input:focus-visible { outline: none; }
+.kw-finder-summary { font-size: 14px; font-weight: 700; min-height: 44px; }
+.kw-finder-summary button { min-height: 44px; color: var(--kw-accent); cursor: pointer; }
+.kw-finder-country { margin-top: 36px; }
+.kw-finder-country h2 { font-size: clamp(28px, 2.7vw, 38px); }
+.kw-finder-country ul {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.kw-finder-country li { scroll-margin-top: 100px; }
+.kw-finder-country li a {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 1.8vw, 30px);
+  height: 100%;
+  border: 1px solid #172c451f;
+  border-radius: 14px;
+  background: var(--kw-surface);
+}
+.kw-finder-country li a:hover, .kw-finder-country li:target a {
+  border-color: var(--kw-accent);
+  background: #fffdf8;
+}
+.kw-finder-country h3, .kw-church-visit h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.04em; }
+.kw-finder-country p, .kw-church-visit p { color: var(--kw-muted); line-height: 1.7; }
+.kw-finder-country p { font-size: 15px; }
+.kw-finder-country span { margin-top: auto; font-size: 14px; color: var(--kw-accent); font-weight: 750; }
+.kw-church-profile .kw-kicker { margin: 52px 0 16px; }
+.kw-church-visit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: clamp(32px, 4vw, 60px);
+}
+.kw-church-visit section {
+  padding: clamp(26px, 3.4vw, 48px);
+  background: var(--kw-surface);
+  border-radius: 18px;
+}
+.kw-church-visit section:first-child { background: #122943; color: white; }
+.kw-church-visit section:first-child p { color: #e4edf6; }
+.kw-church-visit .kw-button { background: #ffcf75; color: #10253f; }
+.kw-church-visit p { margin-block: 20px; font-size: 18px; max-width: 520px; }
+.kw-church-visit .kw-text-link { display: flex; width: fit-content; margin-top: 14px; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .kw-finder-country ul { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .kw-finder-tools, .kw-finder-country ul, .kw-church-visit { grid-template-columns: minmax(0,1fr); }
+  .kw-finder-tools { margin-top: 24px; gap: 10px; }
+  .kw-finder-tools label, .kw-finder-tools select { min-height: 50px; padding-inline: 12px; gap: 8px; }
+  .kw-finder-country { margin-top: 22px; }
+  .kw-church-profile h1 { font-size: clamp(36px, 9.8vw, 54px); }
+}

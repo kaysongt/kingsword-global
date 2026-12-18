@@ -4,10 +4,8 @@ export const NETWORK = {
   name: "KingsWord",
   tagline: "Home of the Supernatural",
   description: "Find a KingsWord congregation, check local service times and plan your visit.",
-  directoryUrl: "https://www.kingsword.org/locations",
   watchUrl: "https://www.kingsword.org/sermons",
   giveUrl: "https://www.kingsword.org/give",
-  creedUrl: "https://www.kingsword.org/about#creed",
   devotionalUrl: "https://lp.constantcontactpages.com/sl/d3gV4dL",
   youtubeUrl: "https://www.youtube.com/@KingsWordEveryWhere",
   podcastUrl: "https://podcasts.apple.com/us/podcast/kingsword-everywhere/id1729384780",
@@ -38,8 +36,8 @@ const portHarcourt: Congregation = {
   phone: "+234 816 531 6444",
 };
 
-// Published details checked September 8, 2026. Missing times/giving links are
-// intentionally absent: never substitute another congregation's information.
+// Keep each local giving link tied to the church that publishes it.
+// Never fall back to another congregation’s payment provider.
 export const LOCATIONS: readonly ChurchLocation[] = [
   {
     slug: "chicago", name: "Chicago", region: "United States",
@@ -54,11 +52,16 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     slug: "ikeja", name: "Ikeja", region: "Nigeria",
     domain: "kingswordikeja.org", tagline: "Meet us in Oregun",
     description: "Join us for worship, prayer and Bible teaching at The Charis Centre in Oregun, Ikeja.",
-    timezone: "Africa/Lagos", services: [],
+    timezone: "Africa/Lagos",
+    services: [
+      { day: "Sunday services", time: "8:00 AM, 10:00 AM & noon", note: "Choose the service that works best for you." },
+      { day: "Wednesday", time: "5:30 PM", note: "Central midweek service." },
+    ],
     congregations: [
-      { name: "The Charis Centre", address: "Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Ikeja, Lagos", phone: "+234 810 000 0650" },
+      { name: "The Charis Centre", address: "6 Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Ikeja, Lagos", phone: "+234 810 000 0650" },
     ],
     giveUrl: "https://www.kingswordikeja.org/give",
+    email: "admin@kingswordikeja.org",
     sourceUrl: "https://www.kingswordikeja.org/",
   },
   {
@@ -91,8 +94,9 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     description: "Find community at KingsWord Dallas. Connect with the congregation in Celina and grow with us in faith and purpose.",
     timezone: "America/Chicago", services: [{ day: "Sunday", time: "11:00 AM", note: "Doors open at 10:30 AM. All times are local." }],
     congregations: [{ name: "KingsWord Dallas", address: "8170 County Road 101, Celina, TX 75009", phone: "+1 847 910 6446" }],
-    watchUrl: "https://kingsworddallas.org/sermons/",
-    giveUrl: "https://kingsworddallas.org/give/",
+    email: "connect@kingsworddallas.org",
+    watchUrl: "https://www.youtube.com/channel/UC0C3Q0jzN2AtZE5iY-TxElA/",
+    giveUrl: "https://subsplash.com/u/kingsworddallas/give",
     sourceUrl: "https://kingsworddallas.org/visit/",
   },
   {
@@ -104,17 +108,11 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     services: [{ day: "Sunday", time: "10:00 AM", note: "Sunday worship in Charlton. All times are local." }],
     congregations: [{ name: "The Graceland", address: "107–115 Eastmoor Street, Charlton, London SE7 8LX", phone: "+44 20 3026 0745" }],
     email: "hello@kingswordlondon.org",
-    watchUrl: "https://kingswordlondon.org/watch-live/live/",
-    giveUrl: "https://kingswordlondon.org/give/",
+    watchUrl: "https://www.youtube.com/@kingswordlondon",
+    giveUrl: "https://donate.stripe.com/8x2aEW89dbSM0z18RX7kc00",
     sourceUrl: "https://kingswordlondon.org/",
   },
 ];
-
-export const DALLAS_LINKS = {
-  events: "https://kingsworddallas.org/events/",
-  articles: "https://kingsworddallas.org/articles/",
-  about: "https://kingsworddallas.org/about/",
-};
 
 export const DALLAS_CHILDREN =
   "Sunday programs are available for ages 2–15. Check in at the lobby kiosk before service. Children are released to the adult who checked them in.";
@@ -134,8 +132,9 @@ export function locationByHost(host: string) {
   return LOCATIONS.find((location) => hostname === location.domain || hostname === `www.${location.domain}`);
 }
 
-export function locationHref(location: ChurchLocation, customDomain = false) {
-  return customDomain && location.slug !== "port-harcourt" ? `https://${location.domain}` : `/locations/${location.slug}`;
+export function locationHref(location: Pick<ChurchLocation, "slug">) {
+  // City pages stay on the global site in both the preview and production.
+  return `/locations/${location.slug}`;
 }
 
 export function localHref(context: PublicContext, path = "") {

@@ -7,18 +7,18 @@ import { SiteFooter } from "@/components/site-footer";
 import { GrowOnTheGo } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
-import { DIRECTORY_LOCATIONS, directorySource } from "@/lib/location-directory";
+import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
 import { LOCATION_MEDIA } from "@/lib/location-media";
-import { LOCATIONS, NETWORK, locationHref, mapHref, phoneHref, type PublicContext } from "@/lib/locations";
+import { LOCATIONS, NETWORK, locationHref, type PublicContext } from "@/lib/locations";
 
-export function CinematicDirectory({ context }: { context: PublicContext }) {
+export function CinematicDirectory() {
   return (
     <div className="kw-location-grid">
       {LOCATIONS.map((location) => {
         const media = LOCATION_MEDIA[location.slug];
         return (
           <Link
-            href={locationHref(location, context.customDomain)}
+            href={locationHref(location)}
             id={`church-${location.slug}`}
             className={`kw-location-card card-${location.slug}`}
             key={location.slug}
@@ -46,48 +46,10 @@ export function CinematicDirectory({ context }: { context: PublicContext }) {
   );
 }
 
-export function ChurchDirectoryList() {
-  const regions = [...new Set(DIRECTORY_LOCATIONS.map((location) => location.region))];
-  return (
-    <section id="more-churches" className="kw-section kw-directory-list">
-      <div className="kw-shell">
-        <h2>More churches by country</h2>
-        {regions.map((region) => (
-          <section key={region} className="kw-directory-country" aria-label={region}>
-            <h3>{region}</h3>
-            <ul>
-              {DIRECTORY_LOCATIONS.filter((location) => location.region === region)
-                .sort((a, b) => a.name.localeCompare(b.name, "en"))
-                .map((location) => (
-                  <li key={location.slug} id={`church-${location.slug}`}>
-                    <h4 id={location.slug === "lekki" ? "church-lagos" : undefined}>{location.name}</h4>
-                    <p>{location.church}</p>
-                    <p>{location.address ?? location.area}</p>
-                    <div className="kw-directory-actions">
-                      {location.phone && (
-                        <a className="kw-text-link" href={phoneHref(location.phone)}>{location.phone}</a>
-                      )}
-                      <a className="kw-text-link" href={directorySource(location)}>
-                        Church information <ArrowUpRight size={15} />
-                      </a>
-                      <a className="kw-text-link" href={mapHref(location.address ?? `${location.church.startsWith("The New") ? "The New" : "KingsWord"} ${location.name}, ${location.region}`)}>
-                        Find on map <ArrowUpRight size={15} />
-                      </a>
-                    </div>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function CinematicHome({ context }: { context: PublicContext }) {
   const locations: GlobeLocation[] = LOCATIONS.map((location) => {
     const media = LOCATION_MEDIA[location.slug];
-    const href = locationHref(location, context.customDomain);
+    const href = locationHref(location);
     return {
       slug: location.slug, name: location.name, region: location.region,
       href, visitHref: `${href}#visit`, coordinates: media.coordinates,
@@ -95,11 +57,11 @@ export function CinematicHome({ context }: { context: PublicContext }) {
     };
   });
   for (const location of DIRECTORY_LOCATIONS) {
-    const href = `/locations#church-${location.slug}`;
+    const href = locationHref(location);
     locations.push({
       slug: location.slug, name: location.name, region: location.region,
       href, visitHref: href, coordinates: location.coordinates,
-      headline: `${location.church} · ${location.area}`, photos: [],
+      headline: location.church === location.name ? location.area : `${location.church} · ${location.area}`, photos: [],
     });
   }
   const firstCities = ["chicago", "leeds", "toronto", "calgary", "port-harcourt"];
@@ -149,7 +111,7 @@ export function CinematicHome({ context }: { context: PublicContext }) {
                 plans for your first Sunday. <ArrowDown size={20} />
               </p>
             </div>
-            <CinematicDirectory context={context} />
+            <CinematicDirectory />
             <Link className="kw-text-link kw-directory-link" href="/locations#more-churches">
               Browse all locations <ArrowUpRight size={17} />
             </Link>

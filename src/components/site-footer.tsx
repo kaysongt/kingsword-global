@@ -24,10 +24,10 @@ export async function SiteFooter({
           <div className="kw-footer-brand">
             <Link href={location ? localHref(context) : home} aria-label="KingsWord home">
               <Image
-                src="/brand/kingsword-complete.png"
+                src="/brand/kingsword-global.webp"
                 width={175}
-                height={113}
-                alt="KingsWord Everywhere"
+                height={117}
+                alt="KingsWord Global"
               />
             </Link>
             <p>{location?.description ?? NETWORK.description}</p>
@@ -37,11 +37,13 @@ export async function SiteFooter({
             {LOCATIONS.map((item) => (
               <Link
                 key={item.slug}
-                href={locationHref(item, context.customDomain)}
+                href={locationHref(item)}
+                prefetch={false}
               >
                 {item.name}
               </Link>
             ))}
+            <Link href="/locations">All churches</Link>
           </nav>
           {!location && (
             <nav aria-label="KingsWord resources">
