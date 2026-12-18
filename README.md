@@ -1,16 +1,16 @@
 # KingsWord
 
-The KingsWord network, five location sites and the **Believers Training** programme, as one application.
+The KingsWord network, six location sites and the **Believers Training** programme, as one application.
 
 The homepage is an interactive globe with clickable church locations,
-drag-to-rotate controls and compact, swipeable location photo galleries. Chicago, Nigeria,
+drag-to-rotate controls and compact, swipeable location photo galleries. Chicago, Ikeja, Port Harcourt,
 Calgary, Dallas and London each have bright, distinct local pages, real photography,
 embedded teaching and worship videos, visiting information and hostname routing.
 The seven-module training portal remains shared across locations.
 See [DOMAINS.md](./DOMAINS.md) for domain mappings,
 content sources, DNS cutover instructions and the shared-account boundaries.
 
-Local preview: `/locations/chicago`, `/locations/nigeria`, `/locations/calgary`,
+Local preview: `/locations/chicago`, `/locations/ikeja`, `/locations/port-harcourt`, `/locations/calgary`,
 `/locations/dallas` and `/locations/london`. Each includes `about`, `contact` and
 `children` subpages. On a configured church hostname these pages live at the root.
 

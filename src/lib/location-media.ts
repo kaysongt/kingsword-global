@@ -81,19 +81,19 @@ export const LOCATION_MEDIA: Record<string, LocationMedia> = {
       },
     ],
   },
-  nigeria: {
-    coordinates: [3.3792, 6.5244],
+  ikeja: {
+    coordinates: [3.35, 6.6],
     accent: "#137b4a",
-    headline: "From Lagos to Abuja and beyond.",
-    heroLead: "A movement of faith.",
-    heroAccent: "Across Nigeria.",
+    headline: "A church family in Oregun.",
+    heroLead: "KingsWord",
+    heroAccent: "Ikeja.",
     intro:
-      "Find KingsWord in your city. Explore our congregations, hear the worship and connect with the people who make each church home.",
+      "Visiting for the first time? Join us at The Charis Centre, near First Bank Bus Stop in Oregun.",
     story:
-      "Our churches in Nigeria bring the KingsWord message into their own neighbourhoods. Begin with a congregation near you, from Ikeja and Alagbado to Abuja and Ibadan.",
+      "When you arrive, say hello to the welcome team. We’d love to meet you and help you find a small group.",
     watchTitle: "Turn up the praise.",
     watchIntro:
-      "Hear H.O.P leading worship at KingsWord Alagbado, Lagos. Join in wherever you are.",
+      "Join H.O.P for worship from our sister church, KingsWord Alagbado.",
     hero: {
       src: "/media/nigeria-service.jpg",
       alt: "A service at KingsWord Ikeja, Lagos",

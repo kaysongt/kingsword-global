@@ -8,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { ChurchVideos } from "@/components/church-videos";
 import { DIRECTORY_LOCATIONS, directorySource } from "@/lib/location-directory";
 import { LOCATION_MEDIA } from "@/lib/location-media";
-import { LOCATIONS, locationHref, mapHref, type PublicContext } from "@/lib/locations";
+import { LOCATIONS, locationHref, mapHref, phoneHref, type PublicContext } from "@/lib/locations";
 
 export function CinematicDirectory({ context }: { context: PublicContext }) {
   return (
@@ -18,6 +18,7 @@ export function CinematicDirectory({ context }: { context: PublicContext }) {
         return (
           <Link
             href={locationHref(location, context.customDomain)}
+            id={`church-${location.slug}`}
             className={`kw-location-card card-${location.slug}`}
             key={location.slug}
           >
@@ -58,14 +59,17 @@ export function ChurchDirectoryList() {
                 .sort((a, b) => a.name.localeCompare(b.name, "en"))
                 .map((location) => (
                   <li key={location.slug} id={`church-${location.slug}`}>
-                    <h4>{location.name}</h4>
+                    <h4 id={location.slug === "lekki" ? "church-lagos" : undefined}>{location.name}</h4>
                     <p>{location.church}</p>
-                    <p>{location.area}</p>
+                    <p>{location.address ?? location.area}</p>
                     <div className="kw-directory-actions">
+                      {location.phone && (
+                        <a className="kw-text-link" href={phoneHref(location.phone)}>{location.phone}</a>
+                      )}
                       <a className="kw-text-link" href={directorySource(location)}>
                         Church information <ArrowUpRight size={15} />
                       </a>
-                      <a className="kw-text-link" href={mapHref(`${location.church.startsWith("The New") ? "The New" : "KingsWord"} ${location.name}, ${location.region}`)}>
+                      <a className="kw-text-link" href={mapHref(location.address ?? `${location.church.startsWith("The New") ? "The New" : "KingsWord"} ${location.name}, ${location.region}`)}>
                         Find on map <ArrowUpRight size={15} />
                       </a>
                     </div>

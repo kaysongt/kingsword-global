@@ -8,6 +8,8 @@ type DirectoryLocation = {
   church: string;
   area: string;
   url?: string;
+  address?: string;
+  phone?: string;
 };
 
 // The ministry's global directory and leadership list identify these congregations.
@@ -15,14 +17,12 @@ type DirectoryLocation = {
 export const DIRECTORY_LOCATIONS: readonly DirectoryLocation[] = [
   { slug: "leeds", name: "Leeds", region: "United Kingdom", coordinates: [-1.55, 53.8], church: "KingsWord Leeds", area: "Dame Fanny Waterman Community Centre, Leeds LS9 6QJ" },
   { slug: "toronto", name: "Toronto", region: "Canada", coordinates: [-79.38, 43.65], church: "KingsWord Toronto", area: "380 Albion Road, Etobicoke", url: "https://toronto.kingsword.ca/" },
-  { slug: "vancouver", name: "Vancouver", region: "Canada", coordinates: [-123.12, 49.28], church: "KingsWord Vancouver", area: "Surrey, British Columbia", url: "https://vancouver.kingsword.ca/" },
   { slug: "maryland", name: "Pasadena, MD", region: "United States", coordinates: [-76.57, 39.11], church: "KingsWord Maryland", area: "107 Mountain Road, Suite G, Pasadena", url: "https://www.kingswordmaryland.org/" },
   { slug: "nottingham", name: "Nottingham", region: "United Kingdom", coordinates: [-1.15, 52.95], church: "KingsWord Nottingham", area: "Calverton Village Hall, Park Road, NG14 6SA" },
   { slug: "birmingham", name: "Birmingham", region: "United Kingdom", coordinates: [-1.9, 52.48], church: "The New Birmingham", area: "Broad Street, Birmingham", url: "https://www.kingsword.org/locations" },
-  { slug: "abuja", name: "Abuja", region: "Nigeria", coordinates: [7.4, 9.08], church: "KingsWord Abuja", area: "Utako, Abuja" },
-  { slug: "lagos", name: "Lagos", region: "Nigeria", coordinates: [3.42, 6.45], church: "KingsWord Island churches", area: "Oniru-Lekki and Victoria Island" },
-  { slug: "ikeja", name: "Ikeja", region: "Nigeria", coordinates: [3.35, 6.6], church: "KingsWord Ikeja", area: "The Charis Centre, Oregun, Lagos", url: "https://www.kingswordikeja.org/" },
-  { slug: "ibadan", name: "Ibadan", region: "Nigeria", coordinates: [3.91, 7.38], church: "KingsWord Agodi and KingsWord Apete", area: "Agodi and Apete, Ibadan" },
+  { slug: "abuja", name: "Abuja", region: "Nigeria", coordinates: [7.4, 9.08], church: "KingsWord Abuja", area: "Utako, Abuja", address: "3J's Hotel, 31 P.O.W. Mafemi Crescent, Utako, Abuja", phone: "+234 803 802 9673" },
+  { slug: "lekki", name: "Lekki", region: "Nigeria", coordinates: [3.45, 6.43], church: "KingsWord Lekki", area: "The Charis Centre, Oniru-Lekki", address: "The Charis Centre, 1, Plot 3, Okunde Blue Water Tourism Scheme, Oniru-Lekki", phone: "+234 705 189 4593" },
+  { slug: "ibadan", name: "Ibadan", region: "Nigeria", coordinates: [3.91, 7.38], church: "KingsWord Agodi and KingsWord Apete", area: "Agodi and Apete, Ibadan", address: "Agodi · Alice Place, Opp UCH, 2nd Gate, Total Garden, Ibadan", phone: "+234 706 204 8038" },
   { slug: "abeokuta", name: "Abeokuta", region: "Nigeria", coordinates: [3.35, 7.15], church: "KingsWord Abeokuta", area: "KingsWord Drive, Ojere Onikolobo" },
   { slug: "akure", name: "Akure", region: "Nigeria", coordinates: [5.2, 7.25], church: "KingsWord Akure", area: "Ijapo, Akure" },
   { slug: "ile-ife", name: "Ile-Ife", region: "Nigeria", coordinates: [4.56, 7.49], church: "KingsWord Ile-Ife", area: "Ile-Ife, Osun State" },

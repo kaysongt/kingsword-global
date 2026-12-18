@@ -30,7 +30,7 @@ original dimensions; the other photographs retain their source formats.
 | london-family.jpg | [KingsWord London: KAY00463](https://kingswordlondon.org/wp-content/uploads/2025/04/KAY00463-845x684.jpg) |
 
 The Calgary selection comes from the [official Calgary page](https://kingsword.ca/locations/calgary).
-Nigeria’s image alt text identifies **KingsWord Ikeja, Lagos**.
+Ikeja’s image alt text identifies **KingsWord Ikeja, Lagos**.
 Each local gallery uses photography from that local church, rather than
 presenting another congregation as its own. The existing official ministry
 wordmark is retained in `public/brand/logo-white.png`.
@@ -67,8 +67,7 @@ derived from public-domain Natural Earth geography. The [World Atlas repository]
 documents the dataset and its ISC license. D3 Geo renders an orthographic
 projection with coastlines, country borders and great-circle connections.
 
-Points represent Chicago, Lagos (the Nigeria regional entry point), Calgary,
-Dallas and London. Street directions use the separately published congregation
+Points represent individual cities, including Ikeja, Lekki and Port Harcourt. Street directions use the separately published congregation
 addresses in `src/lib/locations.ts`, not these city-centre globe coordinates.
 
 The globe respects reduced motion, pauses automatically offscreen, supports

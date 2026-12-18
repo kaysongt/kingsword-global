@@ -1,20 +1,21 @@
 # KingsWord locations and domains
 
-One Next.js application serves the KingsWord network and five local sites. The
+One Next.js application serves the KingsWord network and six local sites. The
 existing PostgreSQL training programme, accounts and staff roles remain shared.
 No database migration or reseeding is needed for this change.
 
 | Location | Requested hostname | Preview path |
 | --- | --- | --- |
 | Chicago | chicago.kingsword.org | /locations/chicago |
-| Nigeria | nigeria.kingsword.org | /locations/nigeria |
+| Ikeja | kingswordikeja.org | /locations/ikeja |
+| Port Harcourt | ph.kingsword.org | /locations/port-harcourt |
 | Calgary | calgary.kingsword.org | /locations/calgary |
 | Dallas | dallas.kingsword.org | /locations/dallas |
 | London | londonkingsword.org | /locations/london |
 
 Each location supports `/`, `/about`, `/contact` and `/children` on its hostname.
 Those pages are also available beneath each preview path. `/locations` lists all
-five locations. On a known church hostname, location links switch domains; on a
+featured cities and the wider directory. On a known church hostname, location links switch domains; on a
 local or Vercel preview hostname, they stay within the preview using paths.
 The `/explore` route opens the global globe on every hostname, and each location
 links back to it. The network homepage appears on other hosts, including the Vercel project URL
@@ -76,9 +77,9 @@ Published sources checked September 8, 2026:
 - London livestream: https://kingswordlondon.org/watch-live/live/
 - Dallas current address and Sunday time: https://kingsworddallas.org/visit/
 
-Nigeria is a regional directory, with four listed congregations and a link to
-the complete ministry directory. Its globe point represents Lagos as a regional
-entry point, not every Nigerian congregation. Dallas now uses the local church's
+Ikeja and Port Harcourt have city pages. Other cities, including Lekki,
+are listed in the directory. Old `/locations/nigeria` bookmarks open Ikeja.
+Dallas now uses the local church's
 Celina address and published Sunday 11:00 AM service (doors open 10:30 AM).
 Dallas visitor details, history, sermons, events, articles and giving were
 checked against https://kingsworddallas.org/ in November 2026. The rebuilt site

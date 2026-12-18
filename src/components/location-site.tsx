@@ -121,18 +121,10 @@ export function VisitSection({ context }: { context: PublicContext }) {
         <div className="kw-section-heading">
           <div>
             <p className="kw-kicker">YOUR VISIT</p>
-            <h2>
-              {location.slug === "nigeria" ? (
-                <>Find a congregation.</>
-              ) : (
-                <>See you on Sunday.</>
-              )}
-            </h2>
+            <h2>See you on Sunday.</h2>
           </div>
           <p>
-            {location.slug === "nigeria"
-              ? "Choose a congregation below and speak with the local team about your first visit."
-              : "A real welcome, meaningful worship and a Word for your life. We look forward to meeting you."}
+            A real welcome, meaningful worship and a Word for your life. We look forward to meeting you.
           </p>
         </div>
         <div className="kw-visit-layout">
@@ -149,8 +141,11 @@ export function VisitSection({ context }: { context: PublicContext }) {
               ))
             ) : (
               <p className="kw-body">
-                Times vary by congregation. Call your chosen church for the next
-                service.
+                Call the church or visit the{" "}
+                <a className="kw-text-link" href={location.sourceUrl}>
+                  KingsWord {location.name} website <ArrowUpRight size={16} />
+                </a>{" "}
+                to confirm service times.
               </p>
             )}
             <small>
@@ -317,9 +312,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                   href={localHref(context, "#visit")}
                   className="kw-button kw-button-light"
                 >
-                  {location.slug === "nigeria"
-                    ? "Find a congregation"
-                    : "Plan your visit"}{" "}
+                  Plan your visit{" "}
                   <ArrowUpRight size={18} />
                 </Link>
                 <a href={media.videos.length ? "#watch" : location.watchUrl ?? "#watch"} className="kw-button">
@@ -334,18 +327,12 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
               <div className="kw-hero-service">
                 <span className="kw-kicker">
                   <span className="status-dot" />{" "}
-                  {location.slug === "nigeria"
-                    ? "ACROSS NIGERIA"
-                    : "JOIN US THIS SUNDAY"}
+                  JOIN US THIS SUNDAY
                 </span>
                 <strong>
-                  {location.services[0]?.time ?? "Find your nearest church"}
+                  {location.services[0]?.time ?? location.congregations[0].name}
                 </strong>
-                <p>
-                  {location.slug === "nigeria"
-                    ? "Lagos. Abuja. Ibadan. And beyond."
-                    : location.congregations[0].address}
-                </p>
+                <p>{location.congregations[0].address}</p>
                 <a href="#visit">
                   Service details & directions <ArrowDown size={17} />
                 </a>

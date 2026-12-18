@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
 import { LOCATIONS, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
 
 describe("location routing", () => {
+  it("lists Ikeja and Lekki once each and keeps countries out of the city picker", () => {
+    const cities = [...LOCATIONS, ...DIRECTORY_LOCATIONS];
+    const slugs = cities.map(({ slug }) => slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs).toEqual(expect.arrayContaining(["ikeja", "lekki", "port-harcourt", "abuja", "ibadan"]));
+    for (const removed of ["vancouver", "lagos", "nigeria"]) {
+      expect(slugs).not.toContain(removed);
+      expect(cities.map(({ name }) => name.toLowerCase())).not.toContain(removed);
+    }
+    expect(locationBySlug("ikeja")?.congregations[0].address).toContain("Oregun");
+    expect(DIRECTORY_LOCATIONS.find(({ slug }) => slug === "lekki")?.address).toContain("Oniru-Lekki");
+  });
+
   it.each(LOCATIONS)("resolves $name by its exact host", (location) => {
     expect(locationByHost(location.domain)).toBe(location);
     expect(locationByHost(`WWW.${location.domain.toUpperCase()}:3000`)).toBe(location);

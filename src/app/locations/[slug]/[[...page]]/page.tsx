@@ -8,7 +8,8 @@ type Props = { params: Promise<{ slug: string; page?: string[] }> };
 
 async function resolvePage(params: Props["params"]) {
   const { slug, page: segments = [] } = await params;
-  const location = locationBySlug(slug);
+  // Existing regional bookmarks should still open the corresponding city page.
+  const location = locationBySlug(slug === "nigeria" ? "ikeja" : slug);
   const page = segments[0] ?? "home";
   if (!location || segments.length > 1 || !["home", "about", "contact", "children", ...(slug === "chicago" ? Object.keys(CHICAGO_PAGES) : [])].includes(page) || segments[0] === "home") notFound();
   const context: PublicContext = { location, basePath: `/locations/${location.slug}`, customDomain: false };

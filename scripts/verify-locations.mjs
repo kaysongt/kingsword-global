@@ -4,7 +4,7 @@ import http from "node:http";
 
 const locations = [
   ["chicago", "chicago.kingsword.org"],
-  ["nigeria", "nigeria.kingsword.org"],
+  ["ikeja", "kingswordikeja.org"],
   ["port-harcourt", "ph.kingsword.org"],
   ["calgary", "calgary.kingsword.org"],
   ["dallas", "dallas.kingsword.org"],

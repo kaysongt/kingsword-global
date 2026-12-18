@@ -56,7 +56,7 @@ try {
   await edit("src/app/locations/[slug]/[[...page]]/page.tsx", (source) =>
     source.replace("import { locationBySlug,", "import { LOCATIONS, locationBySlug,") +
     `\nexport function generateStaticParams() {
-      return LOCATIONS.flatMap(({ slug }) =>
+      return [...LOCATIONS, { slug: "nigeria" }].flatMap(({ slug }) =>
         [[], ["about"], ["contact"], ["children"], ...(slug === "chicago" ? [["members"], ["check-in"], ["groups"], ["gatherings"], ["confessions"], ["team"]] : [])].map((page) => ({ slug, page })),
       );
     }\n`);

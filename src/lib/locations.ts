@@ -44,18 +44,14 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     sourceUrl: "https://chicago.kingsword.org/",
   },
   {
-    slug: "nigeria", name: "Nigeria", region: "Africa",
-    domain: "nigeria.kingsword.org", tagline: "Find your church family",
-    description: "Connect with KingsWord congregations across Nigeria. Find a worship centre, meet your local community and take your next step in faith.",
+    slug: "ikeja", name: "Ikeja", region: "Nigeria",
+    domain: "kingswordikeja.org", tagline: "Meet us in Oregun",
+    description: "Join us for worship, prayer and Bible teaching at The Charis Centre in Oregun, Ikeja.",
     timezone: "Africa/Lagos", services: [],
     congregations: [
-      { name: "Ikeja", address: "The Charis Centre, Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Lagos", phone: "+234 810 000 0650" },
-      { name: "Island churches", address: "The Charis Centre, 1, Plot 3, Okunde Blue Water Tourism Scheme, Oniru-Lekki", phone: "+234 705 189 4593" },
-      { name: "Abuja", address: "3J's Hotel, 31 P.O.W. Mafemi Crescent, Utako, Abuja", phone: "+234 803 802 9673" },
-      { name: "Agodi, Ibadan", address: "Alice Place, Opp UCH, 2nd Gate, Total Garden, Ibadan", phone: "+234 706 204 8038" },
-      { ...portHarcourt, locationSlug: "port-harcourt" },
+      { name: "The Charis Centre", address: "Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Ikeja, Lagos", phone: "+234 810 000 0650" },
     ],
-    sourceUrl: NETWORK.directoryUrl,
+    sourceUrl: "https://www.kingswordikeja.org/",
   },
   {
     slug: "port-harcourt", name: "Port Harcourt", region: "Nigeria",
