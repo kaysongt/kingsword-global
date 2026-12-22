@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
-import { LOCATIONS, NETWORK, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
+import { IKEJA_BANK } from "@/lib/ikeja-giving";
+import { LOCATIONS, NETWORK, hasGiving, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
 
 describe("location routing", () => {
   it("lists Ikeja and Lekki once each and keeps countries out of the city picker", () => {
     const cities = [...LOCATIONS, ...DIRECTORY_LOCATIONS];
     const slugs = cities.map(({ slug }) => slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect(slugs).toEqual(expect.arrayContaining(["ikeja", "lekki", "port-harcourt", "abuja", "ibadan"]));
-    for (const removed of ["vancouver", "lagos", "nigeria", "moro"]) {
+    expect(slugs).toEqual(expect.arrayContaining(["ikeja", "lekki", "port-harcourt", "abuja", "agodi", "apete"]));
+    for (const removed of ["vancouver", "lagos", "nigeria", "moro", "ibadan"]) {
       expect(slugs).not.toContain(removed);
       expect(cities.map(({ name }) => name.toLowerCase())).not.toContain(removed);
     }
@@ -16,14 +17,19 @@ describe("location routing", () => {
     expect(DIRECTORY_LOCATIONS.find(({ slug }) => slug === "lekki")?.address).toContain("Oniru-Lekki");
   });
 
-  it("distinguishes different congregations that share a city", () => {
+  it("lists the two Ibadan churches under their own names and preserves the old Agodi route", () => {
+    const ibadan = DIRECTORY_LOCATIONS.filter(item => item.area.includes("Ibadan"));
+    expect(ibadan.map(item => item.name).sort()).toEqual(["Agodi", "Apete"]);
+    expect(ibadan.find(item => item.slug === "agodi")).toMatchObject({
+      church: "KingsWord Agodi", legacySlug: "ibadan", address: expect.stringContaining("Alice Place"),
+    });
+    expect(ibadan.find(item => item.slug === "apete")?.address).toContain("Trapezium Building");
+  });
+
+  it("lists only KingsWord churches in the directory and the globe", () => {
     const churches = DIRECTORY_LOCATIONS.map(item => item.church);
-    expect(churches).toEqual(expect.arrayContaining([
-      "KingsWord Agodi", "KingsWord Apete", "The New Ibadan", "The New London", "The New Ikeja",
-    ]));
     expect(new Set(churches).size).toBe(churches.length);
-    expect(DIRECTORY_LOCATIONS.some(item => /\bmoro\b/i.test(item.church))).toBe(false);
-    expect(DIRECTORY_LOCATIONS.find(item => item.slug === "the-new-london")?.address).toContain("10 Pepys Street");
+    for (const church of churches) expect(church).toMatch(/^KingsWord /);
     expect(locationBySlug("london")?.congregations[0].address).toContain("Eastmoor Street");
   });
 
@@ -55,19 +61,38 @@ describe("location routing", () => {
     expect(locationBySlug("missing")).toBeUndefined();
   });
 
-  it("keeps the worldwide fund and the six church giving destinations distinct", () => {
+  it("shows only active local giving methods and keeps external destinations distinct", () => {
     expect(NETWORK.giveUrl).toBe("https://www.kingsword.org/give");
     const giving = Object.fromEntries(LOCATIONS.map(({ slug, giveUrl }) => [slug, giveUrl]));
     expect(giving).toMatchObject({
       chicago: expect.stringMatching(/^https:\/\/checkout\.square\.site\/merchant\/Y1YR8C3GQD9HJ\//),
       calgary: "https://kingswordcalgary.churchcenter.com/giving",
       dallas: "https://subsplash.com/u/kingsworddallas/give",
-      ikeja: "https://www.kingswordikeja.org/give",
+      ikeja: undefined,
       london: "https://donate.stripe.com/8x2aEW89dbSM0z18RX7kc00",
-      "port-harcourt": "https://cuepay.link/kingswordph/",
+      "port-harcourt": undefined,
     });
+    expect(LOCATIONS.filter(hasGiving).map(item => item.slug).sort()).toEqual(["calgary", "chicago", "dallas", "ikeja", "london"]);
+    expect(locationBySlug("ikeja")?.bankTransfer).toBe("ikeja");
+    expect(locationBySlug("port-harcourt")?.watchUrl).toContain("mixlr.com/kingswordphservice");
     const targets = [NETWORK.giveUrl, ...Object.values(giving).filter(Boolean)];
     expect(new Set(targets).size).toBe(targets.length);
+  });
+
+  it("preserves Ikeja’s published transfers, including leading zeros and the shared projects account", () => {
+    expect(IKEJA_BANK.payee).toBe("KINGSWORD MINISTRIES INTERNATIONAL");
+    const entries = [...IKEJA_BANK.local, ...IKEJA_BANK.international];
+    expect(Object.fromEntries(entries.map(({ purpose, value }) => [purpose, value]))).toEqual({
+      "Tithes & Offerings": "0009617383",
+      "Ongoing / Recurring / Weekly Projects & Campaigns": "0009617390",
+      "Benevolence / Community Rescue Mission (CRM)": "0009617431",
+      "Special Projects": "0009617390",
+      "Missions / Crusades / DOP Tours": "0009617462",
+      "US dollars (USD)": "0009617510",
+      "British pounds (GBP)": "0009617503",
+      "Euros (EUR)": "0009617527",
+      "SWIFT code": "GTBINGLA",
+    });
   });
 
   it("does not send other congregations' donations to Chicago", () => {

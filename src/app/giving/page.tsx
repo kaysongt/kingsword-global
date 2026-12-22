@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Globe2 } from "lucide-react";
+import { ArrowUpRight, Globe2, Landmark } from "lucide-react";
 import { SiteFrame } from "@/components/location-site";
-import { LOCATIONS, NETWORK } from "@/lib/locations";
+import { ChurchGiving } from "@/components/church-giving";
+import { hasGiving, LOCATIONS, NETWORK } from "@/lib/locations";
 import { getPublicContext } from "@/lib/public-context";
 import "./giving.css";
 
@@ -13,7 +14,7 @@ export const metadata = {
 
 export default async function GivingPage() {
   const { customDomain } = await getPublicContext();
-  const churches = LOCATIONS.filter((location) => location.giveUrl)
+  const churches = LOCATIONS.filter(hasGiving)
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
   return (
@@ -43,17 +44,20 @@ export default async function GivingPage() {
             <h2>Your local church</h2>
             <p>Select your church to open its giving options.</p>
             <ul>
-              {churches.map(({ name, slug, region, giveUrl }) => (
-                <li key={slug}>
-                  <a href={giveUrl}>
-                    <strong>{name}
-                      {slug === "london" && <small>Stripe</small>}
-                      {slug === "dallas" && <small>Subsplash</small>}
-                      {slug === "ikeja" && <small>Bank details</small>}
+              {churches.map((church) => (
+                <li key={church.slug}>
+                  <ChurchGiving location={church}>
+                    <strong>
+                      {church.name}{" "}
+                      {church.slug === "london" && <small>Stripe</small>}
+                      {church.slug === "dallas" && <small>Subsplash</small>}
+                      {church.bankTransfer && <small>Bank details</small>}
                     </strong>
-                    <span>{region}</span>
-                    <ArrowUpRight size={19} aria-hidden="true" />
-                  </a>
+                    <span>{church.region}</span>
+                    {church.bankTransfer
+                      ? <Landmark size={19} aria-hidden="true" />
+                      : <ArrowUpRight size={19} aria-hidden="true" />}
+                  </ChurchGiving>
                 </li>
               ))}
             </ul>

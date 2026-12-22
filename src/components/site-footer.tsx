@@ -1,4 +1,5 @@
 import "./site-footer.css";
+import { ChurchGiving } from "./church-giving";
 import { CHURCH } from "@/lib/church";
 import Image from "next/image";
 import Link from "next/link";
@@ -72,14 +73,10 @@ export async function SiteFooter({
               <a href={CHURCH.staffLogin}>Staff &amp; leaders</a>
             </>}
             {!location && <Link href="/giving">Give online</Link>}
-            {location?.giveUrl && (
-              <a
-                href={location.giveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Give online
-              </a>
+            {location && (
+              <ChurchGiving location={location} newTab>
+                {location.bankTransfer ? "Bank details" : "Give online"}
+              </ChurchGiving>
             )}
           </nav>
         </div>

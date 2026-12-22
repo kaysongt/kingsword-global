@@ -26,9 +26,15 @@ export type ChurchLocation = {
   congregations: Congregation[];
   email?: string;
   watchUrl?: string;
-  giveUrl?: string;
   sourceUrl: string;
-};
+} & (
+  | { giveUrl?: string; bankTransfer?: never }
+  | { bankTransfer: "ikeja"; giveUrl?: never }
+);
+
+export function hasGiving(location: ChurchLocation) {
+  return Boolean(location.giveUrl || location.bankTransfer);
+}
 
 const portHarcourt: Congregation = {
   name: "KingsWord Port Harcourt",
@@ -60,7 +66,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
     congregations: [
       { name: "The Charis Centre", address: "6 Etal Avenue, First Bank Bus Stop, Off Kudirat Abiola Way, Oregun, Ikeja, Lagos", phone: "+234 810 000 0650" },
     ],
-    giveUrl: "https://www.kingswordikeja.org/give",
+    bankTransfer: "ikeja",
     email: "admin@kingswordikeja.org",
     sourceUrl: "https://www.kingswordikeja.org/",
   },
@@ -75,7 +81,7 @@ export const LOCATIONS: readonly ChurchLocation[] = [
       { day: "Friday · The Secret Place", time: "5:30 PM", note: "A time of immersion in prayer." },
     ],
     congregations: [portHarcourt], email: "kicportharcourt@kingsword.org",
-    giveUrl: "https://cuepay.link/kingswordph/",
+    // Local giving is paused until Port Harcourt confirms its gateway is back online.
     watchUrl: "https://mixlr.com/kingswordphservice", sourceUrl: "https://ph.kingsword.org/",
   },
   {

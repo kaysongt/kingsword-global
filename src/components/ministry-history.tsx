@@ -8,7 +8,6 @@ const milestones = [
   ["1993", "The first fellowship", "Victory Christian Fellowship began, bringing believers together around the Word and the Spirit."],
   ["1997", "KingsWord begins", "KingsWord Ministries International was commissioned."],
   ["2004", "Apostolic ministry", "Dr. Kay was consecrated to the apostolic office."],
-  ["2018", "The New", "The New was commissioned as another expression of the KingsWord family."],
 ];
 
 export function MinistryHistory() {
@@ -53,26 +52,16 @@ export function MinistryHistory() {
   );
 }
 
-// KingsWord's saved Dallas site supplies the text. The global declaration
-// allows each congregation to use the name of its own church family.
 export function ChurchCreed() {
-  const [family, setFamily] = useState("KingsWord");
   return (
     <section id="creed" className="kw-creed kw-section" aria-labelledby="kw-creed-heading">
       <div className="kw-shell">
         <div>
           <h2 id="kw-creed-heading">Our creed</h2>
-          <p>We say these words together at KingsWord and The New. Choose your church to read along.</p>
-          <div className="kw-creed-switch" role="group" aria-label="Church name for the creed">
-            {["KingsWord", "The New"].map(name => (
-              <button key={name} type="button" aria-pressed={family === name} onClick={() => setFamily(name)}>
-                {name}
-              </button>
-            ))}
-          </div>
+          <p>Our Creed reflects a commitment to living a transformative life rooted in God’s Word.</p>
         </div>
         <blockquote>
-          <p>I am {family} and I have no taste for mere religion without CHANGE. I live a result-oriented, purpose-driven life based on the principles in God’s Word.</p>
+          <p>I am KingsWord and I have no taste for mere religion without CHANGE. I live a result-oriented, purpose-driven life based on the principles in God’s Word.</p>
           <p>I am a Man of the Word, yielded to the Spirit, and committed to God’s purpose for my life.</p>
           <p>I take my place in God’s Supernatural Army and His agenda for the earth and my generation. I bring great Joy to my City.</p>
           <p>As sure as God helps me</p>
@@ -85,7 +74,7 @@ export function ChurchCreed() {
             I WILL NOT DIE.
           </strong>
           <p>Until my job is done and victory is won in Jesus’ name.</p>
-          <p>I am {family} and I LOVE THIS CHURCH!</p>
+          <p>I am KingsWord and I LOVE THIS CHURCH!</p>
         </blockquote>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ChurchGiving } from "./church-giving";
 import { MobileNavigation } from "./mobile-navigation";
 import { getPublicContext, networkHomeHref } from "@/lib/public-context";
 import { localHref, type PublicContext } from "@/lib/locations";
@@ -59,15 +60,10 @@ export async function PublicNav({
               {link.label}
             </Link>
           ))}
-          {location?.giveUrl && (
-            <a
-              className="kw-nav-action"
-              href={location.giveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Give <ArrowUpRight size={14} />
-            </a>
+          {location && (
+            <ChurchGiving location={location} className="kw-nav-action" newTab>
+              Give {!location.bankTransfer && <ArrowUpRight size={14} aria-hidden="true" />}
+            </ChurchGiving>
           )}
           {!location && <Link href="/giving" className="kw-nav-action kw-global-give">Give</Link>}
         </nav>
@@ -79,15 +75,7 @@ export async function PublicNav({
                 {link.label}
               </Link>
             ))}
-            {location?.giveUrl && (
-              <a
-                href={location.giveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Give
-              </a>
-            )}
+            {location && <ChurchGiving location={location} newTab>Give</ChurchGiving>}
           </nav>
         </MobileNavigation>
       </div>

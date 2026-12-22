@@ -1,5 +1,6 @@
 export type DirectoryLocation = {
   slug: string;
+  legacySlug?: string;
   name: string;
   region: string;
   coordinates: [number, number];
@@ -51,7 +52,7 @@ export const DIRECTORY_LOCATIONS: readonly DirectoryLocation[] = [
     phone: "+234 705 189 4593",
   },
   {
-    slug: "ibadan", name: "Ibadan", region: "Nigeria", coordinates: [3.91, 7.38],
+    slug: "agodi", legacySlug: "ibadan", name: "Agodi", region: "Nigeria", coordinates: [3.91, 7.38],
     church: "KingsWord Agodi", area: "Agodi, Ibadan",
     address: "Alice Place, opposite UCH Gate 2, Total Garden, Ibadan", phone: "+234 706 204 8038",
   },
@@ -117,52 +118,5 @@ export const DIRECTORY_LOCATIONS: readonly DirectoryLocation[] = [
     slug: "awoyaya", name: "Awoyaya", region: "Nigeria", coordinates: [3.74, 6.47],
     church: "KingsWord Awoyaya", area: "Abijo, Ibeju-Lekki",
     address: "Treasure Mall, Km 33, Lekki–Epe Expressway, Close to Nipco, Abijo, Ibeju-Lekki, Lagos, Nigeria.",
-  },
-  // The New venues and Sunday times: https://wearethenew.org/
-  {
-    slug: "birmingham", name: "Birmingham", region: "United Kingdom", coordinates: [-1.9, 52.48],
-    church: "The New Birmingham", area: "Arcadian Centre, Birmingham",
-    address: "Hotel ibis, 21 Ladywell Walk, Arcadian Centre, Birmingham B5 4ST", sunday: "11:00 AM",
-  },
-  {
-    slug: "the-new-london", name: "The New London", region: "United Kingdom", coordinates: [-0.08, 51.51],
-    church: "The New London", area: "Tower Bridge, London",
-    address: "Novotel London Tower Bridge, 10 Pepys Street, London EC3N 2NR", sunday: "11:00 AM",
-  },
-  {
-    slug: "the-new-akure", name: "The New Akure", region: "Nigeria", coordinates: [5.14, 7.29],
-    church: "The New Akure", area: "FUTA South Junction, Akure",
-    address: "Exclusive Event Hall, FUTA South Junction, Ilesha Road, Akure",
-    phone: "+234 706 295 0210", sunday: "9:00 AM",
-  },
-  {
-    slug: "the-new-ibadan", name: "The New Ibadan", region: "Nigeria", coordinates: [3.86, 7.35],
-    church: "The New Ibadan", area: "Akala, Ibadan",
-    address: "Mainstay Events Centre, opposite Club 360, Akala, Ibadan",
-    phone: "+234 813 923 6142", sunday: "10:00 AM",
-  },
-  {
-    slug: "the-new-ile-ife", name: "The New Ile-Ife", region: "Nigeria", coordinates: [4.58, 7.49],
-    church: "The New Ile-Ife", area: "Parakin, Ile-Ife",
-    address: "Iyeru Events Centre, Parakin, Ile-Ife, Osun State",
-    phone: "+234 906 842 1623", sunday: "10:00 AM",
-  },
-  {
-    slug: "the-new-ikeja", name: "The New Ikeja", region: "Nigeria", coordinates: [3.34, 6.63],
-    church: "The New Ikeja", area: "Ogba, Ikeja",
-    address: "The New Fusion Centre, 60 Industrial Avenue, Ogba, Ikeja, Lagos",
-    phone: "+234 803 321 8991", sunday: "10:00 AM",
-  },
-  {
-    slug: "the-new-island", name: "Victoria Island", region: "Nigeria", coordinates: [3.44, 6.42],
-    church: "The New Island", area: "Oniru, Victoria Island",
-    address: "Red Carpet Event Centre, 9 Chief Yesufu Abiodun Road, Oniru, Victoria Island, Lagos",
-    phone: "+234 706 264 3222", sunday: "9:00 AM",
-  },
-  {
-    slug: "the-new-yaba", name: "Yaba", region: "Nigeria", coordinates: [3.37, 6.52],
-    church: "The New Yaba", area: "Jibowu, Yaba",
-    address: "Molebi Event Centre, 6 Jibowu Street, Yaba, Lagos",
-    phone: "+234 706 348 5057", sunday: "11:30 AM",
   },
 ];

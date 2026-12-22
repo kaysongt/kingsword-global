@@ -63,12 +63,14 @@
 }
 .kw-giving-world .kw-button:hover { background: #ffdb93; }
 .kw-giving-local { padding-block: 12px; }
-.kw-giving-local p, .kw-giving-local a span { color: var(--kw-muted); }
+.kw-giving-local p, .kw-giving-local li span { color: var(--kw-muted); }
 .kw-giving-local ul {
   margin-block: 24px;
   border-top: 1px solid #172c4538;
 }
-.kw-giving-local li a {
+.kw-giving-local li > :is(a, button) {
+  width: 100%;
+  text-align: left;
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 16px;
@@ -81,11 +83,11 @@
   font-size: 19px;
   letter-spacing: -.03em;
 }
-.kw-giving-local svg, .kw-giving-local li a:hover { color: var(--kw-accent); }
+.kw-giving-local svg, .kw-giving-local li > :is(a, button):hover { color: var(--kw-accent); }
 @media (max-width: 800px) {
   .kw-giving-choices { grid-template-columns: 1fr; }
   .kw-giving-local { padding: 0; }
-  .kw-giving-local li a { gap: 10px; font-size: 13px; }
+  .kw-giving-local li > :is(a, button) { gap: 10px; font-size: 13px; }
   .kw-giving-local strong { font-size: 17px; }
   .kw-giving-world .kw-button { padding-inline: 15px; gap: 12px; }
 }

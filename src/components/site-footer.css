@@ -19,7 +19,7 @@
 .kw-footer-compact nav > p {
   margin: 0 0 4px;
 }
-.kw-footer-compact nav a {
+.kw-footer-compact nav :is(a, button) {
   justify-self: start;
   padding-block: 3px;
 }

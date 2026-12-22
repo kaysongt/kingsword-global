@@ -201,11 +201,12 @@
   border-radius: 12px;
   box-shadow: 0 25px 70px #23456920;
 }
-.kw-nav-mobile nav a {
+.kw-nav-mobile nav :is(a, button) {
+  text-align: left;
   padding: 13px 16px;
   font-size: 14px;
 }
-.kw-nav-mobile nav a:hover {
+.kw-nav-mobile nav :is(a, button):hover {
   background: #eef4ff;
 }
 .kw-skip {
@@ -1848,7 +1849,7 @@
 .kw-footer-compact .kw-footer-bottom { color: #dee6ef; }
 .kw-nav .kw-nav-links a:not(.kw-nav-action):hover,
 .kw-footer.kw-footer-compact nav > p,
-.kw-footer.kw-footer-compact nav a:hover { color: #ffd47f; }
+.kw-footer.kw-footer-compact nav :is(a, button):hover { color: #ffd47f; }
 .kw-nav .kw-nav-action {
   background: #ffcf75;
   border-color: transparent;

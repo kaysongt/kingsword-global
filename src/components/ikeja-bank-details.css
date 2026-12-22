@@ -1,0 +1,104 @@
+html:has(.kw-bank[open]) { overflow: hidden; }
+.kw-site button[aria-haspopup="dialog"], .kw-bank button { cursor: pointer; }
+.kw-bank {
+  width: min(640px, calc(100% - 28px));
+  max-width: none;
+  max-height: min(88dvh, 870px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: #10253f;
+  background: #fffdf9;
+  box-shadow: 0 28px 90px #06142757;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --edge: clamp(18px, 4vw, 30px);
+}
+.kw-bank::backdrop { background: #03142ac2; }
+.kw-bank-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 18px var(--edge);
+  background: #10253f;
+  color: white;
+}
+.kw-bank-heading p, .kw-bank h3 {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #ffcf75;
+}
+.kw-bank h2 {
+  font-size: clamp(26px, 4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.25;
+  margin-top: 3px;
+}
+.kw-bank button {
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  scroll-margin-block: 115px 16px;
+}
+.kw-bank-heading button { border: 1px solid #ffffff70; }
+.kw-bank-heading button:hover { background: #ffffff17; }
+.kw-bank-body { padding: 22px var(--edge) 28px; }
+.kw-bank-payee {
+  padding: 15px 18px;
+  background: #f3ede0;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.kw-bank strong { font-weight: 800; }
+.kw-bank-body p { color: #415371; font-size: 13px; line-height: 1.55; }
+.kw-bank-payee p { margin-bottom: 4px; }
+.kw-bank-body > p { margin: 10px 0 0; }
+.kw-bank h3 { margin: 25px 0 6px; color: #1743ad; }
+.kw-bank li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 22px;
+  padding-block: 14px;
+  border-top: 1px solid #d8dee6;
+  font-size: 15px;
+}
+.kw-bank li p { margin-top: 4px; }
+.kw-bank-value {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.kw-bank-value span { user-select: all; white-space: nowrap; }
+.kw-bank-value button { color: #1743ad; background: #eaf0fb; }
+.kw-bank-value button:hover { background: #d7e5ff; }
+.kw-bank-value button[data-copied="true"] { color: #15664a; background: #dcf2e9; }
+.kw-bank small {
+  grid-column: 1 / -1;
+  text-align: right;
+  color: #15664a;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .kw-bank li { grid-template-columns: 1fr; }
+  .kw-bank-value { justify-content: space-between; margin-top: 6px; }
+  .kw-bank-payee { padding: 13px 15px; font-size: 14px; }
+  .kw-bank-heading { padding-block: 14px; }
+}
+@media (max-height: 450px) {
+  .kw-bank { max-height: 94dvh; }
+  .kw-bank-heading { padding-block: 8px; }
+  .kw-bank h2 { font-size: 22px; }
+}

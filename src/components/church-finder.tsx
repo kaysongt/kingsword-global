@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Globe2, Search, X } from "lucide-react";
 import { LOCATIONS, locationHref } from "@/lib/locations";
-import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
+import { DIRECTORY_LOCATIONS, type DirectoryLocation } from "@/lib/location-directory";
 import "./church-finder.css";
 
-const directory = [
+const directory: Omit<DirectoryLocation, "coordinates">[] = [
   ...LOCATIONS.map(({ slug, name, region, congregations, services }) => ({
     slug, name, region, church: `KingsWord ${name}`,
     address: congregations[0].address, area: "", sunday: services[0]?.time,
@@ -62,7 +62,7 @@ export function ChurchFinder() {
             <ul>
               {entries.map(item => (
                 <li key={item.slug} id={`church-${item.slug}`}>
-                  <Link href={locationHref(item)} prefetch={false}>
+                  <Link href={locationHref(item)} prefetch={false} id={item.legacySlug && `church-${item.legacySlug}`}>
                     <h3 id={item.slug === "lekki" ? "church-lagos" : undefined}>
                       {item.church} <ArrowUpRight size={20} aria-hidden="true" />
                     </h3>

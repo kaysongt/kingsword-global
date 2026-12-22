@@ -10,7 +10,7 @@ type Props = { params: Promise<{ slug: string; page?: string[] }> };
 
 async function resolvePage(params: Props["params"]) {
   const { slug, page: segments = [] } = await params;
-  const profile = DIRECTORY_LOCATIONS.find(item => item.slug === slug);
+  const profile = DIRECTORY_LOCATIONS.find(item => item.slug === slug || item.legacySlug === slug);
   if (profile) {
     if (segments.length) notFound();
     return { profile };

@@ -39,7 +39,7 @@ const LEADERS: Record<
     {
       name: "Pastor May Ijisesan",
       role: "Ministry leadership",
-      description: "Pastor May serves alongside Dr. Kay, overseeing the KingsWord and The New church families.",
+      description: "Pastor May serves alongside Dr. Kay, overseeing the KingsWord church family.",
     },
   ],
   chicago: [
@@ -496,7 +496,7 @@ export function CinematicInformationPage({
                 </h2>
                 <p>
                   {location?.description ??
-                    "Dr. Kay Ijisesan received a call to raise a supernatural army. Today, KingsWord and The New are a family of churches across Africa, Europe and North America."}
+                    "Dr. Kay Ijisesan received a call to raise a supernatural army. Today, KingsWord is a family of churches across Africa, Europe and North America."}
                 </p>
                 <p>
                   We teach the Word, emphasize victory through Jesus Christ, and
