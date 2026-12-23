@@ -5,7 +5,6 @@ export const NETWORK = {
   tagline: "Home of the Supernatural",
   description: "Find a KingsWord congregation, check local service times and plan your visit.",
   watchUrl: "https://www.kingsword.org/sermons",
-  giveUrl: "https://www.kingsword.org/give",
   devotionalUrl: "https://lp.constantcontactpages.com/sl/d3gV4dL",
   youtubeUrl: "https://www.youtube.com/@KingsWordEveryWhere",
   podcastUrl: "https://podcasts.apple.com/us/podcast/kingsword-everywhere/id1729384780",

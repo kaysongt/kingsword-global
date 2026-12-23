@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORY_LOCATIONS } from "@/lib/location-directory";
+import { GLOBAL_MISSIONS, IKEJA_GIVING } from "@/lib/giving-details";
 import { IKEJA_BANK } from "@/lib/ikeja-giving";
 import { LOCATIONS, NETWORK, hasGiving, localHref, locationByHost, locationBySlug, locationHref, mapHref, phoneHref } from "@/lib/locations";
 
@@ -62,7 +63,7 @@ describe("location routing", () => {
   });
 
   it("shows only active local giving methods and keeps external destinations distinct", () => {
-    expect(NETWORK.giveUrl).toBe("https://www.kingsword.org/give");
+    expect(NETWORK).not.toHaveProperty("giveUrl");
     const giving = Object.fromEntries(LOCATIONS.map(({ slug, giveUrl }) => [slug, giveUrl]));
     expect(giving).toMatchObject({
       chicago: expect.stringMatching(/^https:\/\/checkout\.square\.site\/merchant\/Y1YR8C3GQD9HJ\//),
@@ -75,8 +76,23 @@ describe("location routing", () => {
     expect(LOCATIONS.filter(hasGiving).map(item => item.slug).sort()).toEqual(["calgary", "chicago", "dallas", "ikeja", "london"]);
     expect(locationBySlug("ikeja")?.bankTransfer).toBe("ikeja");
     expect(locationBySlug("port-harcourt")?.watchUrl).toContain("mixlr.com/kingswordphservice");
-    const targets = [NETWORK.giveUrl, ...Object.values(giving).filter(Boolean)];
+    const targets = Object.values(giving).filter(Boolean);
     expect(new Set(targets).size).toBe(targets.length);
+  });
+
+  it("shows Global Missions giving methods in the correct groups, without routing gifts to Ikeja", () => {
+    const missions = Object.fromEntries(GLOBAL_MISSIONS.sections.map(({ heading, entries }) => [
+      heading, Object.fromEntries(entries.map(({ purpose, value }) => [purpose, value])),
+    ]));
+    expect(missions).toEqual({
+      "Nigeria · GTBank": { "Naira (NGN)": "0247400903" },
+      "United Kingdom · Barclays Bank": { "Pounds (GBP)": "73633942", "Sort code": "20-62-69" },
+      "Other ways to give": { PayPal: "onlinefunds@kingsword.org", Zelle: "kingswordprp@gmail.com" },
+    });
+    const ikeja = IKEJA_GIVING.sections.flatMap(section => section.entries.map(entry => entry.value));
+    for (const section of GLOBAL_MISSIONS.sections) {
+      for (const entry of section.entries) expect(ikeja).not.toContain(entry.value);
+    }
   });
 
   it("preserves Ikeja’s published transfers, including leading zeros and the shared projects account", () => {

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ChurchLocation } from "@/lib/locations";
-import { IkejaBankDetails } from "./ikeja-bank-details";
+import { IKEJA_GIVING } from "@/lib/giving-details";
+import { GivingDetails } from "./giving-details";
 
 export function ChurchGiving({ location, className, children, newTab }: {
   location: ChurchLocation;
@@ -9,7 +10,7 @@ export function ChurchGiving({ location, className, children, newTab }: {
   newTab?: boolean;
 }) {
   if (location.bankTransfer === "ikeja") {
-    return <IkejaBankDetails className={className}>{children}</IkejaBankDetails>;
+    return <GivingDetails content={IKEJA_GIVING} className={className}>{children}</GivingDetails>;
   }
   if (!location.giveUrl) return null;
   return (

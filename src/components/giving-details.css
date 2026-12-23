@@ -61,7 +61,7 @@ html:has(.kw-bank[open]) { overflow: hidden; }
 .kw-bank strong { font-weight: 800; }
 .kw-bank-body p { color: #415371; font-size: 13px; line-height: 1.55; }
 .kw-bank-payee p { margin-bottom: 4px; }
-.kw-bank-body > p { margin: 10px 0 0; }
+.kw-bank-payee + p { margin: 10px 0 0; }
 .kw-bank h3 { margin: 25px 0 6px; color: #1743ad; }
 .kw-bank li {
   display: grid;
@@ -81,8 +81,8 @@ html:has(.kw-bank[open]) { overflow: hidden; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.kw-bank-value span { user-select: all; white-space: nowrap; }
-.kw-bank-value button { color: #1743ad; background: #eaf0fb; }
+.kw-bank-value span { user-select: all; overflow-wrap: anywhere; }
+.kw-bank-value button { flex-shrink: 0; color: #1743ad; background: #eaf0fb; }
 .kw-bank-value button:hover { background: #d7e5ff; }
 .kw-bank-value button[data-copied="true"] { color: #15664a; background: #dcf2e9; }
 .kw-bank small {
@@ -92,8 +92,10 @@ html:has(.kw-bank[open]) { overflow: hidden; }
   font-weight: 700;
 }
 @media (max-width: 560px) {
-  .kw-bank li { grid-template-columns: 1fr; }
-  .kw-bank-value { justify-content: space-between; margin-top: 6px; }
+  .kw-bank-body { padding-block: 14px; }
+  .kw-bank h3 { margin: 16px 0 4px; }
+  .kw-bank li { grid-template-columns: minmax(0, 1fr); padding-block: 9px; }
+  .kw-bank-value { justify-content: space-between; margin-top: 1px; gap: 6px; font-size: clamp(14px, 4.3vw, 17px); }
   .kw-bank-payee { padding: 13px 15px; font-size: 14px; }
   .kw-bank-heading { padding-block: 14px; }
 }

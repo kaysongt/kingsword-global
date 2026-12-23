@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowUpRight, Globe2, Landmark } from "lucide-react";
 import { SiteFrame } from "@/components/location-site";
 import { ChurchGiving } from "@/components/church-giving";
-import { hasGiving, LOCATIONS, NETWORK } from "@/lib/locations";
+import { GivingDetails } from "@/components/giving-details";
+import { GLOBAL_MISSIONS } from "@/lib/giving-details";
+import { hasGiving, LOCATIONS } from "@/lib/locations";
 import { getPublicContext } from "@/lib/public-context";
 import "./giving.css";
 
@@ -33,11 +35,11 @@ export default async function GivingPage() {
             />
             <span><Globe2 size={18} aria-hidden="true" /> Worldwide</span>
             <div>
-              <h2>Global missions</h2>
+              <h2>Global Missions</h2>
               <p>Help KingsWord plant new churches and bring the gospel to more communities around the world.</p>
-              <a className="kw-button" href={NETWORK.giveUrl}>
-                Give to global missions <ArrowUpRight size={18} aria-hidden="true" />
-              </a>
+              <GivingDetails className="kw-button" content={GLOBAL_MISSIONS}>
+                Give to Global Missions <Landmark size={18} aria-hidden="true" />
+              </GivingDetails>
             </div>
           </section>
           <section className="kw-giving-local">

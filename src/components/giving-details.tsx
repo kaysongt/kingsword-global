@@ -3,12 +3,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, X } from "lucide-react";
-import { IKEJA_BANK } from "@/lib/ikeja-giving";
-import "./ikeja-bank-details.css";
+import type { GivingContent, GivingEntry } from "@/lib/giving-details";
+import "./giving-details.css";
 
-type BankEntry = { purpose: string; note?: string; value: string };
-
-function BankRow({ entry }: { entry: BankEntry }) {
+function BankRow({ entry }: { entry: GivingEntry }) {
   const { purpose, note, value } = entry;
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
   const number = useRef<HTMLSpanElement>(null);
@@ -36,7 +34,7 @@ function BankRow({ entry }: { entry: BankEntry }) {
         {note && <p>{note}</p>}
       </div>
       <div className="kw-bank-value">
-        <span ref={number}>{status === "manual" ? value : value.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3")}</span>
+        <span ref={number} dir="ltr">{status === "manual" ? value : value.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3")}</span>
         <button type="button" aria-label={`Copy ${purpose}`} onClick={copy} data-copied={status === "copied"}>
           {status === "copied" ? <Check size={18} /> : <Copy size={17} />}
         </button>
@@ -49,7 +47,7 @@ function BankRow({ entry }: { entry: BankEntry }) {
   );
 }
 
-function BankDialog({ onClose }: { onClose: () => void }) {
+function BankDialog({ content, onClose }: { content: GivingContent; onClose: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const title = useId();
   useEffect(() => {
@@ -62,29 +60,37 @@ function BankDialog({ onClose }: { onClose: () => void }) {
       }}>
       <div className="kw-bank-heading">
         <div>
-          <p>KingsWord Ikeja</p>
-          <h2 id={title}>Bank details</h2>
+          <p>{content.ministry}</p>
+          <h2 id={title}>{content.title}</h2>
         </div>
-        <button type="button" aria-label="Close bank details" onClick={() => modal.current?.close()}>
+        <button type="button" aria-label={`Close ${content.title.toLowerCase()}`} onClick={() => modal.current?.close()}>
           <X size={22} />
         </button>
       </div>
       <div className="kw-bank-body">
-        <div className="kw-bank-payee">
-          <p>{IKEJA_BANK.bank} · Account name</p>
-          <strong>{IKEJA_BANK.payee}</strong>
-        </div>
-        <p>Check that the account name matches before you transfer.</p>
-        <h3>Naira accounts</h3>
-        <ul>{IKEJA_BANK.local.map(entry => <BankRow key={entry.purpose} entry={entry} />)}</ul>
-        <h3>Foreign currency accounts</h3>
-        <ul>{IKEJA_BANK.international.map(entry => <BankRow key={entry.purpose} entry={entry} />)}</ul>
+        {content.payee && (
+          <div className="kw-bank-payee">
+            <p>{content.payee.bank} · Account name</p>
+            <strong>{content.payee.name}</strong>
+          </div>
+        )}
+        <p>{content.instruction}</p>
+        {content.sections.map(({ heading, entries }) => (
+          <section key={heading}>
+            <h3>{heading}</h3>
+            <ul>{entries.map(entry => <BankRow key={entry.purpose} entry={entry} />)}</ul>
+          </section>
+        ))}
       </div>
     </dialog>
   );
 }
 
-export function IkejaBankDetails({ children, className }: { children: ReactNode; className?: string }) {
+export function GivingDetails({ children, className, content }: {
+  children: ReactNode;
+  className?: string;
+  content: GivingContent;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -102,7 +108,7 @@ export function IkejaBankDetails({ children, className }: { children: ReactNode;
         }}>
         {children}
       </button>
-      {open && createPortal(<BankDialog onClose={() => setOpen(false)} />, document.body)}
+      {open && createPortal(<BankDialog content={content} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
