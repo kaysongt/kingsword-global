@@ -80,19 +80,30 @@ describe("location routing", () => {
     expect(new Set(targets).size).toBe(targets.length);
   });
 
-  it("shows Global Missions giving methods in the correct groups, without routing gifts to Ikeja", () => {
+  it("groups the Global Missions instructions by country and keeps leading zeros", () => {
     const missions = Object.fromEntries(GLOBAL_MISSIONS.sections.map(({ heading, entries }) => [
       heading, Object.fromEntries(entries.map(({ purpose, value }) => [purpose, value])),
     ]));
     expect(missions).toEqual({
-      "Nigeria · GTBank": { "Naira (NGN)": "0247400903" },
+      "Nigeria · GTBank": { "Naira (NGN)": "0247400903", "US dollars (USD)": "0009617503" },
       "United Kingdom · Barclays Bank": { "Pounds (GBP)": "73633942", "Sort code": "20-62-69" },
-      "Other ways to give": { PayPal: "onlinefunds@kingsword.org", Zelle: "kingswordprp@gmail.com" },
+      "Canada · RBC Royal Bank": {
+        "Canadian dollars (CAD)": "1014430",
+        "Transit number": "02319",
+        "Institution number": "003",
+        "E-Transfer": "admin@kingsword.ca",
+      },
+      "United States & other countries": { PayPal: "onlinefunds@kingsword.org", Zelle: "kingswordprp@gmail.com" },
     });
-    const ikeja = IKEJA_GIVING.sections.flatMap(section => section.entries.map(entry => entry.value));
-    for (const section of GLOBAL_MISSIONS.sections) {
-      for (const entry of section.entries) expect(ikeja).not.toContain(entry.value);
-    }
+  });
+
+  it("shares only the designated USD account between Ikeja and Global Missions", () => {
+    const ikeja = IKEJA_GIVING.sections.flatMap(section => [...section.entries]);
+    const global = GLOBAL_MISSIONS.sections.flatMap(section => [...section.entries]);
+    const shared = global.flatMap(entry => ikeja
+      .filter(local => local.value === entry.value)
+      .map(local => [entry.purpose, local.purpose, entry.value]));
+    expect(shared).toEqual([["US dollars (USD)", "US dollars (USD)", "0009617503"]]);
   });
 
   it("preserves Ikeja’s published transfers, including leading zeros and the shared projects account", () => {
@@ -104,8 +115,8 @@ describe("location routing", () => {
       "Benevolence / Community Rescue Mission (CRM)": "0009617431",
       "Special Projects": "0009617390",
       "Missions / Crusades / DOP Tours": "0009617462",
-      "US dollars (USD)": "0009617510",
-      "British pounds (GBP)": "0009617503",
+      "US dollars (USD)": "0009617503",
+      "British pounds (GBP)": "0009617510",
       "Euros (EUR)": "0009617527",
       "SWIFT code": "GTBINGLA",
     });

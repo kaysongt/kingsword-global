@@ -1,5 +1,5 @@
-// Public transfer details from the “View Bank Details” panel on
-// https://www.kingswordikeja.org/give. Keep the leading zeros when copying.
+// Naira accounts from the Ikeja giving page. Domiciliary currencies corrected
+// by the ministry on 24 December 2026. Keep account numbers as strings.
 export const IKEJA_BANK = {
   bank: "GTBank (GTCO)",
   payee: "KINGSWORD MINISTRIES INTERNATIONAL",
@@ -27,8 +27,8 @@ export const IKEJA_BANK = {
     },
   ],
   international: [
-    { purpose: "US dollars (USD)", value: "0009617510" },
-    { purpose: "British pounds (GBP)", value: "0009617503" },
+    { purpose: "US dollars (USD)", value: "0009617503" },
+    { purpose: "British pounds (GBP)", value: "0009617510" },
     { purpose: "Euros (EUR)", value: "0009617527" },
     { purpose: "SWIFT code", value: "GTBINGLA" },
   ],

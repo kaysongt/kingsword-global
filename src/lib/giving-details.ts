@@ -17,12 +17,12 @@ export const IKEJA_GIVING = {
   instruction: "Check that the account name matches before you transfer.",
   sections: [
     { heading: "Naira accounts", entries: IKEJA_BANK.local },
-    { heading: "Foreign currency accounts", entries: IKEJA_BANK.international },
+    { heading: "Domiciliary accounts", entries: IKEJA_BANK.international },
   ],
 } as const satisfies GivingContent;
 
-// Global Missions uses its own giving instructions, separate from local church gifts.
-// Omit the disputed USD entry until the ministry confirms its currency and number.
+// The ministry's 24 December 2026 instructions list the same GTBank USD
+// account for both purposes. Keep each set of instructions independently editable.
 export const GLOBAL_MISSIONS = {
   ministry: "KingsWord Global",
   title: "Global Missions",
@@ -30,7 +30,10 @@ export const GLOBAL_MISSIONS = {
   sections: [
     {
       heading: "Nigeria · GTBank",
-      entries: [{ purpose: "Naira (NGN)", value: "0247400903" }],
+      entries: [
+        { purpose: "Naira (NGN)", value: "0247400903" },
+        { purpose: "US dollars (USD)", value: "0009617503" },
+      ],
     },
     {
       heading: "United Kingdom · Barclays Bank",
@@ -40,7 +43,16 @@ export const GLOBAL_MISSIONS = {
       ],
     },
     {
-      heading: "Other ways to give",
+      heading: "Canada · RBC Royal Bank",
+      entries: [
+        { purpose: "Canadian dollars (CAD)", value: "1014430" },
+        { purpose: "Transit number", value: "02319" },
+        { purpose: "Institution number", value: "003" },
+        { purpose: "E-Transfer", value: "admin@kingsword.ca" },
+      ],
+    },
+    {
+      heading: "United States & other countries",
       entries: [
         { purpose: "PayPal", value: "onlinefunds@kingsword.org" },
         { purpose: "Zelle", value: "kingswordprp@gmail.com" },

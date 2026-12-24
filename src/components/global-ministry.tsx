@@ -104,10 +104,10 @@ export function GlobalLeadership() {
             <h4>Dr. Kay &amp; Pastor May Ijisesan</h4>
             <p>
               Together, Dr. Kay and Pastor May lead the KingsWord family of churches
-              across Africa, Europe and North America. Dr. Kay plants churches and
+              across Africa, Europe, and North America. Dr. Kay plants churches and
               encourages Christian creatives to express their faith through their work.
               Pastor May leads KingsWord Chicago and supports pastors’ wives through
-              Dear Pastor’s Wife.
+              the Dear Pastor’s Wife initiative.
             </p>
           </article>
           <div className="kw-directors">
