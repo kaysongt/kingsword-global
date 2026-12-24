@@ -69,19 +69,20 @@ export function GlobalCreed() {
   );
 }
 
-// The local About pages keep their own pastoral teams. Director portraits
-// come from kingsword.org/about and the joint portrait from ph.kingsword.org/about.
+// Global leadership is separate from each congregation’s local pastoral team.
 const directors = [
   {
     name: "Pastor Dotun Oragbade",
     role: "Global Director of Operations",
-    portrait: "/media/leadership/dotun-oragbade.jpg",
+    portrait: "/media/leadership/dotun-oragbade.webp",
     fullLength: true,
+    bio: "Pastor Dotun is a sound teacher of God’s Word and a leadership coach. He and his wife, Pastor Buki Oragbade, serve as resident pastors of KingsWord International Church in Dallas. They are blessed with three children.",
   },
   {
     name: "Pastor Tunde Akinyemi",
     role: "Director of Operations, Africa",
-    portrait: "/media/leadership/tunde-akinyemi.jpg",
+    portrait: "/media/leadership/tunde-akinyemi.webp",
+    bio: "Pastor Olatunde Akinyemi oversees KingsWord’s operations across Africa. A trained accountant, Pastor Tunde has a unique grace for leadership and for teaching God’s Word in depth. He and his wife, Pastor Oyindamola Akinyemi, provide regional oversight from their base in Lagos, Nigeria. They are blessed with three children.",
   },
 ];
 
@@ -112,16 +113,17 @@ export function GlobalLeadership() {
           <div className="kw-directors">
             <h3 className="kw-kicker">Directors of Operations</h3>
             <ul>
-              {directors.map(({ name, role, portrait, fullLength }) => (
+              {directors.map(({ name, role, portrait, fullLength, bio }) => (
                 <li key={portrait}>
                   <div className="kw-director-photo" data-full-length={fullLength}>
-                    <Image src={portrait} alt={name} width={913} height={1000}
-                      sizes="(max-width: 650px) 33vw, (max-width: 900px) 190px, 235px" />
+                    <Image src={portrait} alt={name} width={1077} height={1179}
+                      sizes={fullLength ? "248px" : "150px"} />
                   </div>
                   <div>
                     <h4>{name}</h4>
-                    <p>{role}</p>
+                    <p className="kw-director-role">{role}</p>
                   </div>
+                  <p className="kw-director-bio">{bio}</p>
                 </li>
               ))}
             </ul>

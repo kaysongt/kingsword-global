@@ -245,16 +245,14 @@
 }
 .kw-founders img {
   width: 100%;
-  aspect-ratio: 1.82;
-  object-fit: cover;
-  object-position: 50% 30%;
+  height: auto;
   border-radius: 18px;
   margin-bottom: 24px;
 }
 .kw-directors li {
   display: grid;
-  grid-template-columns: 40% 1fr;
-  gap: clamp(20px, 2.4vw, 36px);
+  grid-template-columns: clamp(108px, 11vw, 150px) 1fr;
+  gap: 18px clamp(18px, 2vw, 30px);
   align-items: center;
 }
 .kw-directors li + li {
@@ -263,7 +261,18 @@
   border-top: 1px solid #12294226;
 }
 .kw-directors h4 { font-size: clamp(23px, 2.2vw, 32px); }
-.kw-directors p { margin-top: 10px; line-height: 1.5; }
+.kw-directors .kw-director-role {
+  margin-top: 8px;
+  color: var(--kw-accent);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.kw-directors .kw-director-bio {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  line-height: 1.65;
+}
 .kw-director-photo {
   aspect-ratio: 1;
   overflow: hidden;
@@ -282,9 +291,9 @@
 @media (max-width: 900px) {
   .kw-leadership .kw-shell { max-width: 660px; }
   .kw-leadership-grid { grid-template-columns: 1fr; }
-  .kw-directors li { grid-template-columns: min(35%, 190px) 1fr; }
+  .kw-directors li { grid-template-columns: min(32%, 140px) 1fr; }
   .kw-directors h4 { font-size: clamp(20px, 4.8vw, 28px); }
-  .kw-directors p { font-size: 15px; }
+  .kw-directors .kw-director-role { font-size: 14px; }
 }
 @media (max-width: 1020px) {
   .kw-global-values ul { grid-template-columns: repeat(3, 1fr); }
