@@ -69,6 +69,69 @@ export function GlobalCreed() {
   );
 }
 
+// The local About pages keep their own pastoral teams. Director portraits
+// come from kingsword.org/about and the joint portrait from ph.kingsword.org/about.
+const directors = [
+  {
+    name: "Pastor Dotun Oragbade",
+    role: "Global Director of Operations",
+    portrait: "/media/leadership/dotun-oragbade.jpg",
+    fullLength: true,
+  },
+  {
+    name: "Pastor Tunde Akinyemi",
+    role: "Director of Operations, Africa",
+    portrait: "/media/leadership/tunde-akinyemi.jpg",
+  },
+];
+
+export function GlobalLeadership() {
+  return (
+    <section className="kw-section kw-leadership" id="leadership" aria-labelledby="kw-leadership-title">
+      <div className="kw-shell">
+        <h2 id="kw-leadership-title">Meet our leaders</h2>
+        <div className="kw-leadership-grid">
+          <article className="kw-founders">
+            <h3 className="kw-kicker">Founders</h3>
+            <Image
+              src="/media/leadership/dr-kay-and-pastor-may.jpg"
+              alt="Dr. Kay and Pastor May Ijisesan"
+              width={1000}
+              height={685}
+              sizes="(max-width: 900px) 95vw, (max-width: 1416px) 45vw, 620px"
+            />
+            <h4>Dr. Kay &amp; Pastor May Ijisesan</h4>
+            <p>
+              Together, Dr. Kay and Pastor May lead the KingsWord family of churches
+              across Africa, Europe and North America. Dr. Kay plants churches and
+              encourages Christian creatives to express their faith through their work.
+              Pastor May leads KingsWord Chicago and supports pastors’ wives through
+              Dear Pastor’s Wife.
+            </p>
+          </article>
+          <div className="kw-directors">
+            <h3 className="kw-kicker">Directors of Operations</h3>
+            <ul>
+              {directors.map(({ name, role, portrait, fullLength }) => (
+                <li key={portrait}>
+                  <div className="kw-director-photo" data-full-length={fullLength}>
+                    <Image src={portrait} alt={name} width={913} height={1000}
+                      sizes="(max-width: 650px) 33vw, (max-width: 900px) 190px, 235px" />
+                  </div>
+                  <div>
+                    <h4>{name}</h4>
+                    <p>{role}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function GrowOnTheGo() {
   return (
     <section className="kw-growth kw-section" id="grow" aria-labelledby="kw-growth-heading">

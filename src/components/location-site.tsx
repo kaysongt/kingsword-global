@@ -12,7 +12,7 @@ import {
 import { ChicagoNextSteps } from "@/components/chicago-community";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { GlobalCreed } from "@/components/global-ministry";
+import { GlobalCreed, GlobalLeadership } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
 import { CommunitySlideshow } from "@/components/community-slideshow";
 import { ChurchVideos } from "@/components/church-videos";
@@ -27,22 +27,10 @@ import {
   type PublicContext,
 } from "@/lib/locations";
 
-const LEADERS: Record<
+const LOCAL_LEADERS: Record<
   string,
   { name: string; role: string; description: string }[]
 > = {
-  global: [
-    {
-      name: "Dr. Kay Ijisesan",
-      role: "Founder",
-      description: "Dr. Kay founded KingsWord Ministries International and leads its work of raising a supernatural army around the world.",
-    },
-    {
-      name: "Pastor May Ijisesan",
-      role: "Ministry leadership",
-      description: "Pastor May serves alongside Dr. Kay, overseeing the KingsWord church family.",
-    },
-  ],
   chicago: [
     {
       name: "Dr. Kayode Ijisesan",
@@ -459,7 +447,7 @@ export function CinematicInformationPage({
   const location = context.location;
   const media = LOCATION_MEDIA[location?.slug ?? "chicago"];
   const name = location ? `KingsWord ${location.name}` : "KingsWord";
-  const leaders = LEADERS[location?.slug ?? "global"] ?? [];
+  const leaders = location ? LOCAL_LEADERS[location.slug] ?? [] : [];
   const titles = {
     about: (
       <>
@@ -600,7 +588,7 @@ export function CinematicInformationPage({
               </div>
             </section>
           )}
-          {leaders.length > 0 && (
+          {!location ? <GlobalLeadership /> : leaders.length > 0 && (
             <section className="kw-section">
               <div className="kw-shell">
                 <p className="kw-kicker">MEET OUR LEADERS</p>
