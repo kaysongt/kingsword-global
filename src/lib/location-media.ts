@@ -16,6 +16,7 @@ export type LocationMedia = {
   watchTitle: string;
   liveServiceLabel?: string;
   watchIntro: string;
+  audioSermon?: { url: string; reference: string; verse: string };
   intro: string;
   hero: ChurchPhoto;
   photos: ChurchPhoto[];
@@ -158,8 +159,13 @@ export const LOCATION_MEDIA: Record<string, LocationMedia> = {
     intro: "Join Pastor Joel Udegbe and the church family on Sundays at 9 AM at Rosyl Plaza, near Elitor Junction.",
     story: "Six people gathered in a living room for the church’s first service on September 30, 2018. Dr. Kay Ijisesan inaugurated the congregation on July 15, 2019.",
     liveServiceLabel: "Join a LIVE Service",
-    watchTitle: "Join a LIVE Service",
-    watchIntro: "Join the church’s audio broadcast during service times in Port Harcourt.",
+    watchTitle: "Listen to a Sermon",
+    watchIntro: "Faith comes by hearing! - STAY FRESH",
+    audioSermon: {
+      url: "https://open.spotify.com/show/2NKyEqU4kgu1RP9OCrphPG",
+      reference: "Ecc. 9:8",
+      verse: "Let your garment always be white, and let your head lack no oil",
+    },
     hero: portHarcourtService,
     photos: [portHarcourtBible, portHarcourtService],
     gallery: portHarcourtGallery,

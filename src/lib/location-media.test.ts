@@ -25,4 +25,15 @@ describe("local church page media", () => {
     expect(media.gallery?.filter(photo => photo.src.startsWith("/media/port-harcourt/"))).toHaveLength(6);
     expect(media.photos).toHaveLength(2);
   });
+
+  it("sends Port Harcourt sermon listeners to the church podcast", () => {
+    const media = LOCATION_MEDIA["port-harcourt"];
+    expect(media.watchTitle).toBe("Listen to a Sermon");
+    expect(media.watchIntro).toBe("Faith comes by hearing! - STAY FRESH");
+    expect(media.audioSermon).toEqual({
+      url: "https://open.spotify.com/show/2NKyEqU4kgu1RP9OCrphPG",
+      reference: "Ecc. 9:8",
+      verse: "Let your garment always be white, and let your head lack no oil",
+    });
+  });
 });

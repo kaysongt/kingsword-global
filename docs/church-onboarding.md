@@ -13,7 +13,7 @@ Use Port Harcourt as the example for a full church page. Use each church’s own
 1. In `src/lib/locations.ts`, add an entry to `LOCATIONS` using a unique slug. Keep the existing directory slug when promoting a church. Remove the corresponding entry in `src/lib/location-directory.ts` in the same change so the directory and globe show it once. Preserve any legacy links.
 2. In `src/lib/location-media.ts`, add the matching `LOCATION_MEDIA` entry using Port Harcourt as the example. Set coordinates in longitude, latitude order. Set the local accent, headline, welcome text, hero and photos. The first element in `photos` also appears on the welcome and About pages. Keep that list compact for the globe.
 3. Place the approved images in `public/media/<slug>/`. For a scrolling album, set `gallery` to the ordered list of images with unique paths, accessible alt text and source credits. Supply at least four to enable desktop scrolling. Omit `gallery` to keep the small grid. Gallery entries have no visible captions.
-4. Set `watchUrl` and `liveServiceLabel` together for a verified live stream. Use `videos` for recordings. Review local leadership and children's ministry text in `src/components/location-site.tsx`. Keep Chicago staff tools and member forms restricted to Chicago.
+4. Set `watchUrl` and `liveServiceLabel` together for a verified live stream. Use `audioSermon` for a separate sermon archive with a Scripture reference and verse, or `videos` for recorded videos. Set `watchTitle` and `watchIntro` for the recordings section. Review local leadership and children's ministry text in `src/components/location-site.tsx`. Keep Chicago staff tools and member forms restricted to Chicago.
 
 ## Review before launch
 

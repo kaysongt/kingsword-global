@@ -304,6 +304,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
   const location = context.location!;
   const media = LOCATION_MEDIA[location.slug];
   const liveService = media.liveServiceLabel && location.watchUrl;
+  const sermon = media.audioSermon;
   return (
     <SiteFrame context={context} home>
       <section className={`kw-place-hero place-${location.slug}`}>
@@ -405,15 +406,28 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
       </section>
       <section id="watch" className="kw-section kw-watch">
         <div className="kw-shell">
-          <div className="kw-section-heading">
+          <div className={sermon ? "kw-section-heading kw-sermon" : "kw-section-heading"}>
             <div>
               <p className="kw-kicker">A WORD FOR YOUR WORLD</p>
               <h2>{media.watchTitle}</h2>
             </div>
-            <p>{media.watchIntro}</p>
+            {sermon ? (
+              <>
+                <figure>
+                  <figcaption>
+                    <strong>{media.watchIntro}</strong>
+                    <cite>{sermon.reference}</cite>
+                  </figcaption>
+                  <blockquote>“{sermon.verse}”</blockquote>
+                </figure>
+                <a className="kw-text-link" href={sermon.url} target="_blank" rel="noopener noreferrer">
+                  Open audio sermon <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              </>
+            ) : <p>{media.watchIntro}</p>}
           </div>
           {media.videos.length > 0 && <ChurchVideos videos={media.videos} />}
-          {location.watchUrl && (
+          {!sermon && location.watchUrl && (
             <a
               className="kw-text-link kw-watch-more"
               href={location.watchUrl}

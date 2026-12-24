@@ -911,6 +911,36 @@
   background: var(--kw-surface-soft);
   border-block: 1px solid var(--kw-line);
 }
+.kw-section-heading.kw-sermon {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  gap: 24px 6%;
+  margin-bottom: 0;
+  text-wrap: balance;
+}
+.kw-sermon cite {
+  display: block;
+  color: var(--kw-accent);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+  margin: 16px 0 6px;
+}
+.kw-sermon blockquote {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 1.8vw, 26px);
+  line-height: 1.45;
+  max-width: 38ch;
+}
+@media (min-width: 801px) {
+  .kw-section-heading.kw-sermon {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .kw-sermon figure {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
 .kw-video-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
