@@ -51,32 +51,3 @@ export function MinistryHistory() {
     </section>
   );
 }
-
-export function ChurchCreed() {
-  return (
-    <section id="creed" className="kw-creed kw-section" aria-labelledby="kw-creed-heading">
-      <div className="kw-shell">
-        <div>
-          <h2 id="kw-creed-heading">Our creed</h2>
-          <p>Our Creed reflects a commitment to living a transformative life rooted in God’s Word.</p>
-        </div>
-        <blockquote>
-          <p>I am KingsWord and I have no taste for mere religion without CHANGE. I live a result-oriented, purpose-driven life based on the principles in God’s Word.</p>
-          <p>I am a Man of the Word, yielded to the Spirit, and committed to God’s purpose for my life.</p>
-          <p>I take my place in God’s Supernatural Army and His agenda for the earth and my generation. I bring great Joy to my City.</p>
-          <p>As sure as God helps me</p>
-          <strong>
-            I WILL NEVER GIVE UP.<br />
-            I WILL NOT CAVE IN.<br />
-            I WILL NOT QUIT.<br />
-            I WILL NOT FAIL.<br />
-            I WILL NOT FEAR.<br />
-            I WILL NOT DIE.
-          </strong>
-          <p>Until my job is done and victory is won in Jesus’ name.</p>
-          <p>I am KingsWord and I LOVE THIS CHURCH!</p>
-        </blockquote>
-      </div>
-    </section>
-  );
-}

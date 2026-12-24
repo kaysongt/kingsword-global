@@ -14,10 +14,13 @@ export type LocationMedia = {
   heroAccent: string;
   story: string;
   watchTitle: string;
+  liveServiceLabel?: string;
   watchIntro: string;
   intro: string;
   hero: ChurchPhoto;
   photos: ChurchPhoto[];
+  // A dedicated gallery opts a church into the scrolling layout without changing its globe photos.
+  gallery?: readonly ChurchPhoto[];
   videos: ChurchVideo[];
 };
 
@@ -37,6 +40,17 @@ const portHarcourtBible = {
   alt: "An open Bible with handwritten notes resting on its pages",
   source: "https://ph.kingsword.org/img/devotional1.jpg",
 };
+
+const portHarcourtGallery: ChurchPhoto[] = [
+  { src: "/media/port-harcourt/thanksgiving.webp", alt: "Thanksgiving service", source: "KingsWord Port Harcourt" },
+  { src: "/media/port-harcourt/teaching.webp", alt: "Teaching at the lectern", source: "KingsWord Port Harcourt" },
+  { src: "/media/port-harcourt/congregation.jpeg", alt: "The congregation in Woji", source: "KingsWord Port Harcourt" },
+  { src: "/media/port-harcourt/service.webp", alt: "God’s Heart for the Lost", source: "KingsWord Port Harcourt" },
+  portHarcourtBible,
+  { src: "/media/port-harcourt/word.webp", alt: "Scripture reading", source: "KingsWord Port Harcourt" },
+  portHarcourtService,
+  { src: "/media/port-harcourt/worship.webp", alt: "Sunday worship in Port Harcourt", source: "KingsWord Port Harcourt" },
+];
 
 export const LOCATION_MEDIA: Record<string, LocationMedia> = {
   chicago: {
@@ -143,10 +157,12 @@ export const LOCATION_MEDIA: Record<string, LocationMedia> = {
     heroAccent: "Port Harcourt.",
     intro: "Join Pastor Joel Udegbe and the church family on Sundays at 9 AM at Rosyl Plaza, near Elitor Junction.",
     story: "Six people gathered in a living room for the church’s first service on September 30, 2018. Dr. Kay Ijisesan inaugurated the congregation on July 15, 2019.",
-    watchTitle: "Listen to a service.",
+    liveServiceLabel: "Join a LIVE Service",
+    watchTitle: "Join a LIVE Service",
     watchIntro: "Join the church’s audio broadcast during service times in Port Harcourt.",
     hero: portHarcourtService,
     photos: [portHarcourtBible, portHarcourtService],
+    gallery: portHarcourtGallery,
     videos: [],
   },
   calgary: {

@@ -14,6 +14,7 @@ import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { GlobalCreed } from "@/components/global-ministry";
 import { Reveal } from "@/components/reveal";
+import { CommunitySlideshow } from "@/components/community-slideshow";
 import { ChurchVideos } from "@/components/church-videos";
 import { ChurchFinder } from "@/components/church-finder";
 import { CinematicDirectory } from "@/components/cinematic-home";
@@ -247,22 +248,26 @@ function CommunityGallery({ context }: { context: PublicContext }) {
             Get connected <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div
-          className={`kw-gallery ${media.photos.length === 2 ? "two-photos" : ""}`}
-        >
-          {media.photos.map((photo, index) => (
-            <Reveal key={photo.src} delay={index * 80}>
-              <figure>
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 650px) 85vw, 32vw"
-                />
-              </figure>
-            </Reveal>
-          ))}
-        </div>
+        {media.gallery?.length ? (
+          <CommunitySlideshow name={location.name} photos={media.gallery} />
+        ) : (
+          <div
+            className={`kw-gallery ${media.photos.length === 2 ? "two-photos" : ""}`}
+          >
+            {media.photos.map((photo, index) => (
+              <Reveal key={photo.src} delay={index * 80}>
+                <figure>
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 650px) 85vw, 32vw"
+                  />
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        )}
         <div className="kw-community-paths">
           {[
             {
@@ -298,6 +303,7 @@ function CommunityGallery({ context }: { context: PublicContext }) {
 export function CinematicLocationHome({ context }: { context: PublicContext }) {
   const location = context.location!;
   const media = LOCATION_MEDIA[location.slug];
+  const liveService = media.liveServiceLabel && location.watchUrl;
   return (
     <SiteFrame context={context} home>
       <section className={`kw-place-hero place-${location.slug}`}>
@@ -316,7 +322,7 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                 <em>{media.heroAccent}</em>
               </h1>
               <p className="kw-place-intro">{media.intro}</p>
-              <div className="kw-place-actions">
+              <div className={liveService ? "kw-place-actions has-live-service" : "kw-place-actions"}>
                 <Link
                   href={localHref(context, "#visit")}
                   className="kw-button kw-button-light"
@@ -324,8 +330,8 @@ export function CinematicLocationHome({ context }: { context: PublicContext }) {
                   Plan your visit{" "}
                   <ArrowUpRight size={18} />
                 </Link>
-                <a href={media.videos.length ? "#watch" : location.watchUrl ?? "#watch"} className="kw-button">
-                  <Play size={15} /> {media.videos.length ? "Experience a service" : "Listen to a service"}
+                <a href={liveService || "#watch"} className="kw-button">
+                  <Play size={15} aria-hidden="true" /> {liveService ? media.liveServiceLabel : "Experience a service"}
                 </a>
                 {location.slug === "chicago" && (
                   <Link href={localHref(context, "members")} className="kw-button">

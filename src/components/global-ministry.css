@@ -6,7 +6,7 @@
 }
 .kw-story-links { flex-shrink: 0; }
 .kw-listen-more { margin-top: 32px; }
-.kw-growth > .kw-shell, .kw-creed > .kw-shell {
+.kw-growth > .kw-shell {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
   align-items: center;
@@ -17,7 +17,7 @@
   line-height: 1.06;
   margin-top: 18px;
 }
-.kw-growth p:not(.kw-kicker), .kw-creed .kw-shell > div p {
+.kw-growth p:not(.kw-kicker) {
   font-size: 17px;
   line-height: 1.8;
   margin: 22px 0 30px;
@@ -85,12 +85,29 @@
   background: #10253f;
   color: white;
 }
-.kw-creed h2 { margin: 0; }
-.kw-creed p { color: #e0e7f0; }
 .kw-creed > .kw-shell {
-  grid-template-columns: .8fr 1.35fr;
-  align-items: start;
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  grid-template-areas: "meaning declaration";
+  gap: clamp(40px, 4vw, 64px);
 }
+.kw-creed-declaration { grid-area: declaration; }
+.kw-creed h2 { margin: 0 0 clamp(24px, 2.4vw, 36px); }
+.kw-creed-meaning {
+  grid-area: meaning;
+  padding: 8px clamp(40px, 4vw, 64px) 0 0;
+  border-right: 1px solid #ffffff30;
+  color: #e0e7f0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.75;
+}
+.kw-creed-meaning .kw-kicker {
+  color: #ffcf75;
+  letter-spacing: .12em;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.kw-creed-meaning p + p { margin-top: 1.15em; }
 .kw-creed blockquote {
   font-family: var(--font-display);
   font-weight: 430;
@@ -202,8 +219,19 @@
   .kw-global-values ul { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
-  .kw-growth > .kw-shell, .kw-creed > .kw-shell { grid-template-columns: 1fr; }
-  .kw-growth-app p:not(.kw-kicker), .kw-creed p { max-width: 640px; }
+  .kw-growth > .kw-shell { grid-template-columns: 1fr; }
+  .kw-creed > .kw-shell {
+    max-width: 660px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "declaration" "meaning";
+  }
+  .kw-creed-meaning {
+    padding: 32px 0 0;
+    border-right: 0;
+    border-top: 1px solid #ffffff30;
+  }
+  .kw-creed-meaning .kw-kicker { margin-bottom: 18px; }
+  .kw-growth-app p:not(.kw-kicker) { max-width: 640px; }
   .kw-story-links { flex-shrink: 1; }
 }
 @media (max-width: 650px) {

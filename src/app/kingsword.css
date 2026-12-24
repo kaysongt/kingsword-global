@@ -1799,6 +1799,12 @@
   .kw-place-actions {
     order: 4;
   }
+  .kw-place-actions.has-live-service .kw-button {
+    flex: 1 1 auto;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: clamp(13px, 3.6vw, 14px);
+  }
   .kw-hero-service {
     order: 5;
     width: 100%;

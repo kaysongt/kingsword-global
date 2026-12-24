@@ -1,0 +1,73 @@
+.kw-photo-track {
+  --gap: clamp(12px, 1.5vw, 20px);
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 16px;
+}
+.kw-photo-track::-webkit-scrollbar { display: none; }
+.kw-photo-track li {
+  position: relative;
+  aspect-ratio: 1;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--kw-surface-soft);
+}
+.kw-photo-track img { object-fit: cover; }
+.kw-photo-controls, .kw-photo-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kw-photo-controls {
+  gap: clamp(12px, 2vw, 32px);
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--kw-accent);
+}
+.kw-photo-progress {
+  height: 3px;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+  background: #10253f20;
+}
+.kw-photo-progress > div {
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+.kw-photo-buttons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #10253f45;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.kw-photo-buttons button:hover {
+  color: white;
+  background: var(--kw-accent);
+  border-color: var(--kw-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kw-photo-track { scroll-behavior: smooth; }
+  .kw-photo-progress > div { transition: transform .3s; }
+}
+@media (max-width: 960px) {
+  .kw-photo-track { grid-auto-columns: calc((100% - var(--gap)) / 2); }
+}
+@media (max-width: 640px) {
+  .kw-photo-track { grid-auto-columns: 100%; }
+  .kw-photo-controls { margin-top: 14px; }
+}

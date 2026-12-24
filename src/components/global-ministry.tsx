@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Mail, Smartphone } from "lucide-react";
 import { NETWORK } from "@/lib/locations";
-import { MinistryHistory, ChurchCreed } from "./ministry-history";
+import { MinistryHistory } from "./ministry-history";
 import "./global-ministry.css";
 
 const values = [
@@ -11,6 +11,41 @@ const values = [
   ["E", "Excellent", "We give our best, even in the things no one sees."],
   ["R", "Relevant", "We put our faith to work where our neighbours need us most."],
 ];
+
+function ChurchCreed() {
+  return (
+    <section id="creed" className="kw-creed kw-section" aria-labelledby="kw-creed-heading">
+      <div className="kw-shell">
+        <div className="kw-creed-declaration">
+          <h2 id="kw-creed-heading">Our Creed</h2>
+          <blockquote>
+            <p>I am KingsWord and I have no taste for mere religion without CHANGE. I live a result-oriented, purpose-driven life based on the principles in God’s Word.</p>
+            <p>I am a Man of the Word, yielded to the Spirit, and committed to God’s purpose for my life.</p>
+            <p>I take my place in God’s Supernatural Army and His agenda for the earth and my generation. I bring great Joy to my City.</p>
+            <p>As sure as God helps me</p>
+            <strong>
+              I WILL NEVER GIVE UP.<br />
+              I WILL NOT CAVE IN.<br />
+              I WILL NOT QUIT.<br />
+              I WILL NOT FAIL.<br />
+              I WILL NOT FEAR.<br />
+              I WILL NOT DIE.
+            </strong>
+            <p>Until my job is done and victory is won in Jesus’ name.</p>
+            <p>I am KingsWord and I LOVE THIS CHURCH!</p>
+          </blockquote>
+        </div>
+        <aside className="kw-creed-meaning" aria-labelledby="kw-creed-meaning-heading">
+          <h3 id="kw-creed-meaning-heading" className="kw-kicker">What it means</h3>
+          <p>Our Creed embodies a commitment to living a transformative life rooted in the principles of God&apos;s Word. It emphasizes a proactive approach to faith, striving for tangible results and purposeful living.</p>
+          <p>Central to this creed is a dedication to spiritual growth, resilience, and unwavering determination in facing challenges. It declares allegiance to God&apos;s purpose and mission, embracing a role in His supernatural army.</p>
+          <p>The KMI {"{KingsWord Ministries International}"} creed embodies a spirit of perseverance, courage, and unwavering faith, asserting an unyielding resolve to overcome obstacles and achieve victory in Jesus&apos; name.</p>
+          <p>It culminates with an expression of profound affection and commitment to the communal fellowship within the church.</p>
+        </aside>
+      </div>
+    </section>
+  );
+}
 
 export function GlobalCreed() {
   return (
